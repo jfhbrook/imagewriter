@@ -1,4 +1,3 @@
-import logging
 from collections.abc import Generator
 from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import contextmanager
@@ -14,8 +13,6 @@ from imagewriter.debug import SerialStateObserver
 from imagewriter.render import DocumentRenderer, PandocRenderer, RichTextBuilder
 from imagewriter.serial import Serial
 from imagewriter.test import TestPage
-
-logger = logging.getLogger(__name__)
 
 
 def provide_port() -> str:

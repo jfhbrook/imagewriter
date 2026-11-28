@@ -5,6 +5,7 @@ from imagewriter.base.motion import LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
+from imagewriter.base.settings.format import format_settings
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
 from imagewriter.base.units import Distance, Inch, Length, Pica, Point
 
@@ -123,6 +124,9 @@ class Settings:
             self.distance_between_lines = Point(12)
         else:
             self.distance_between_lines = Point(9)
+
+    def __str__(self: Self) -> str:
+        return format_settings(self)
 
     @classmethod
     def replace(cls: type[Self], self: Self, **changes: Any) -> Self:

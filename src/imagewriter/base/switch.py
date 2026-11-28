@@ -131,6 +131,49 @@ class DIPSwitches:
 
         return cls({DIPSwitch.PITCH_1, DIPSwitch.BAUD_RATE_1, DIPSwitch.BAUD_RATE_2})
 
+    def __repr__(self: Self) -> str:
+        return (
+            "DIPSwitches("
+            f"language={self.language}, "
+            f"form_length={self.form_length}, "
+            f"perforation_skip={self.perforation_skip}, "
+            f"pitch={self.pitch}, "
+            f"auto_lf_after_cr={self.auto_lf_after_cr}, "
+            f"baud_rate={self.baud_rate}, "
+            f"protocol={self.protocol}"
+            ")"
+        )
+
+    def _format_switch(self: Self, switch: DIPSwitch | None) -> str:
+        if switch is None or switch not in self.switches:
+            return "▘"
+        return "▖"
+
+    def __str__(self: Self) -> str:
+        bank_1 = [
+            self._format_switch(DIPSwitch.LANGUAGE_1),
+            self._format_switch(DIPSwitch.LANGUAGE_2),
+            self._format_switch(DIPSwitch.LANGUAGE_3),
+            self._format_switch(DIPSwitch.FORM_LENGTH),
+            self._format_switch(DIPSwitch.PERFORATION_SKIP),
+            self._format_switch(DIPSwitch.PITCH_1),
+            self._format_switch(DIPSwitch.PITCH_2),
+            self._format_switch(DIPSwitch.AUTO_LF_AFTER_CR),
+        ]
+
+        bank_2 = [
+            self._format_switch(DIPSwitch.BAUD_RATE_1),
+            self._format_switch(DIPSwitch.BAUD_RATE_2),
+            self._format_switch(DIPSwitch.PROTOCOL),
+            self._format_switch(DIPSwitch.OPTION_CARD),
+            self._format_switch(None),
+            self._format_switch(None),
+            self._format_switch(None),
+            self._format_switch(None),
+        ]
+
+        return f"[{''.join(bank_1)}] [{''.join(bank_2)}]"
+
 
 class SoftwareSwitch(Enum):
     """
@@ -355,3 +398,18 @@ class SoftwareSwitches:
             setattr(new, name, value)
 
         return new
+
+    def __repr__(self: Self) -> str:
+        return f"SoftwareSwitches({self.switches!r})"
+
+    def __str__(self: Self) -> str:
+        bank_a = 0
+        bank_b = 0
+
+        for switch in self.switches:
+            if switch.value > 8:
+                bank_b |= switch.value >> 8
+            else:
+                bank_a |= switch.value
+
+        return f"[{bank_a:08b}, {bank_b:08b}]"
