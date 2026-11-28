@@ -19,6 +19,11 @@ class Distance(ABC):
     A base class for distances - a value in some unit.
     """
 
+    @property
+    @abstractmethod
+    def name(self: Self) -> str:
+        raise NotImplementedError("Distance.name")
+
     def __init__(self: Self, value: float) -> None:
         self.value: float = float(value)
 
@@ -92,11 +97,21 @@ class Distance(ABC):
     def into(self: Self, cls: type[D]) -> D:
         return cls.from_(self)
 
+    def __str__(self: Self) -> str:
+        return f"{self.value} {self.name}"
+
+    def __repr__(self: Self) -> str:
+        return f"{self.__class__.__name__}({self.value})"
+
 
 class Inch(Distance):
     """
     A distance in inches.
     """
+
+    @property
+    def name(self: Self) -> str:
+        return "in"
 
     @property
     def inches(self: Self) -> float:
@@ -111,6 +126,10 @@ class Centimeter(Distance):
     """
     A distance in centimeters.
     """
+
+    @property
+    def name(self: Self) -> str:
+        return "cm"
 
     @property
     def inches(self: Self) -> float:
@@ -129,6 +148,10 @@ class Millimeter(Distance):
     """
     A distance in millimeters.
     """
+
+    @property
+    def name(self: Self) -> str:
+        return "mm"
 
     @property
     def inches(self: Self) -> float:
@@ -154,6 +177,10 @@ class Point(Distance):
     """
 
     @property
+    def name(self: Self) -> str:
+        return "pt"
+
+    @property
     def inches(self: Self) -> float:
         return self.value / 72
 
@@ -171,6 +198,10 @@ class Pica(Distance):
     A distince in picas, as commonly used in page layouts. There are 6 picas to an
     inch.
     """
+
+    @property
+    def name(self: Self) -> str:
+        return "p"
 
     @property
     def inches(self: Self) -> float:
