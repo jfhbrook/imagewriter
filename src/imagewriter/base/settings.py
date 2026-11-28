@@ -2,6 +2,7 @@ from typing import Any, Self, cast
 
 from imagewriter.base.character import Language
 from imagewriter.base.motion import LinesPerInch
+from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
@@ -21,6 +22,8 @@ class Settings:
         dip_switches: DIPSwitches,
         software_switches: SoftwareSwitches,
         left_margin: Distance | None = None,
+        page_length: Distance | None = None,
+        pitch: Pitch | None = None,
         tab_stops: list[Length] | None = None,
         distance_between_lines: Distance | None = None,
         cr_insertion: bool = False,
@@ -32,8 +35,10 @@ class Settings:
         self.software_switches = software_switches
 
         self.left_margin = left_margin if left_margin is not None else Inch(0)
-        self.page_length: Distance = Inch(dip_switches.form_length)
-        self.pitch = dip_switches.pitch
+        self.page_length: Distance = (
+            page_length if page_length is not None else Inch(dip_switches.form_length)
+        )
+        self.pitch = pitch if pitch is not None else dip_switches.pitch
         self.tab_stops = tab_stops if tab_stops is not None else []
         self.distance_between_lines = (
             distance_between_lines if distance_between_lines is not None else Pica(1)
@@ -125,6 +130,8 @@ class Settings:
             dip_switches=self._dip_switches,
             software_switches=SoftwareSwitches.replace(self.software_switches),
             left_margin=self.left_margin,
+            page_length=self.page_length,
+            pitch=self.pitch,
             tab_stops=self.tab_stops,
             distance_between_lines=self.distance_between_lines,
             cr_insertion=self.cr_insertion,
@@ -132,9 +139,6 @@ class Settings:
             quality=self.quality,
             emoji_codes=self.emoji_codes,
         )
-
-        new.page_length = self.page_length
-        new.pitch = self.pitch
 
         for name, value in changes.items():
             setattr(new, name, value)
