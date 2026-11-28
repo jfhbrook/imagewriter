@@ -10,6 +10,7 @@ from imagewriter.base.character import (
     Text,
     map_to_low_ascii,
 )
+from imagewriter.base.settings import Settings
 from imagewriter.encoding.base import Command, Print
 from imagewriter.encoding.character.base import Mode
 from imagewriter.encoding.character.custom import CustomCharacterMode
@@ -30,20 +31,25 @@ class CharacterEncoder:
     custom characters.
     """
 
-    def __init__(
-        self: Self,
-        language: Language = Language.AMERICAN,
-        include_eighth_data_bit: bool = True,
-        emoji_codes: bool = True,
-    ) -> None:
-        default_mode: LanguageMode = LanguageMode(language)
+    def __init__(self: Self, settings: Settings) -> None:
+        self.settings = settings
+        default_mode: LanguageMode = LanguageMode(self.language)
 
         self.default_mode: LanguageMode = default_mode
-        self.include_eighth_data_bit = include_eighth_data_bit
-        self.emoji_codes: bool = emoji_codes
-
         self.language_mode: LanguageMode = default_mode
         self.mode: Mode = default_mode
+
+    @property
+    def language(self: Self) -> Language:
+        return self.settings.language
+
+    @property
+    def include_eighth_data_bit(self: Self) -> bool:
+        return self.settings.include_eighth_data_bit
+
+    @property
+    def emoji_codes(self: Self) -> bool:
+        return self.settings.emoji_codes
 
     @property
     def map_ascii(self: Self) -> bool:

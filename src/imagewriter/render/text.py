@@ -57,11 +57,7 @@ class RichTextBuilder:
 
     def __init__(self: Self, settings: Settings) -> None:
         self._settings: Settings = settings
-        self._character_encoder = CharacterEncoder(
-            settings.language,
-            include_eighth_data_bit=settings.include_eighth_data_bit,
-            emoji_codes=settings.emoji_codes,
-        )
+        self._character_encoder = CharacterEncoder(settings)
 
         self._commands: list[Command] = []
 
@@ -80,26 +76,13 @@ class RichTextBuilder:
 
     @property
     def settings(self: Self) -> Settings:
-        """
-        Print settings.
-        """
-
         return self._settings
 
     @settings.setter
     def settings(self: Self, settings: Settings) -> None:
         # Update and apply settings.
-        self._update_settings(settings)
-        self._apply_settings()
-
-    def _update_settings(self: Self, settings: Settings) -> None:
-        # Update internal settings and the character encoder accordingly.
         self._settings = settings
-        self._character_encoder = CharacterEncoder(
-            settings.language,
-            include_eighth_data_bit=settings.include_eighth_data_bit,
-            emoji_codes=settings.emoji_codes,
-        )
+        self._apply_settings()
 
     def _apply_settings(self: Self) -> None:
         # Write settings to commands.
