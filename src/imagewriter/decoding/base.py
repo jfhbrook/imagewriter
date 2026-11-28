@@ -43,11 +43,11 @@ class State:
             raise
 
     @property
-    def switches(self: Self) -> SoftwareSwitches:
+    def software_switches(self: Self) -> SoftwareSwitches:
         return self.settings.software_switches
 
-    @switches.setter
-    def switches(self: Self, switches: SoftwareSwitches) -> None:
+    @software_switches.setter
+    def software_switches(self: Self, switches: SoftwareSwitches) -> None:
         """
         Set software switches.
         """
