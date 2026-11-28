@@ -31,7 +31,7 @@ def open_software_switches(state: State) -> Parser:
     parser = _open >> _switch_banks
 
     def to_command(switches: SoftwareSwitches) -> OpenSoftwareSwitches:
-        state.switches = switches
+        state.software_switches = switches
 
         return OpenSoftwareSwitches(switches.switches)
 
@@ -42,7 +42,7 @@ def close_software_switches(state: State) -> Parser:
     parser = _close >> _switch_banks
 
     def to_command(switches: SoftwareSwitches) -> CloseSoftwareSwitches:
-        state.switches = switches
+        state.software_switches = switches
 
         return CloseSoftwareSwitches(switches.switches)
 

@@ -24,13 +24,13 @@ def _is_language_command(command: SetSoftwareSwitches) -> bool:
 def _from_closed_switches(
     state: State, closed_switches: set[SoftwareSwitch]
 ) -> Language:
-    switches = state.switches.switches | closed_switches
+    switches = state.software_switches.switches | closed_switches
 
     return SoftwareSwitchLanguage.language(switches)
 
 
 def _from_open_switches(state: State, opened_switches: set[SoftwareSwitch]) -> Language:
-    switches = state.switches.switches - opened_switches
+    switches = state.software_switches.switches - opened_switches
 
     return SoftwareSwitchLanguage.language(switches)
 
