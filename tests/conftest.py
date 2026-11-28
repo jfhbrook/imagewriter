@@ -19,10 +19,6 @@ from imagewriter.encoding import (
 from imagewriter.serial import BaudRate, Serial, SerialProtocol
 from imagewriter.test import TestPage as _TestPage
 
-CHARACTER_ENCODER = CharacterEncoder()
-
-HELLO_WORLD: list[Command] = CHARACTER_ENCODER.encode("Hello world!") + [CR, LF]
-
 PANDOC_MARKDOWN: str = importlib.resources.read_text(
     __name__, "documents/test_pandoc.md"
 )
@@ -147,8 +143,13 @@ def connection(container: Container) -> Generator[Connection]:
 
 
 @pytest.fixture
-def hello_world() -> list[Command]:
-    return HELLO_WORLD
+def character_encoder(settings: Settings) -> CharacterEncoder:
+    return CharacterEncoder(settings)
+
+
+@pytest.fixture
+def hello_world(character_encoder: CharacterEncoder) -> list[Command]:
+    return character_encoder.encode("Hello world!") + [CR, LF]
 
 
 @pytest.fixture
