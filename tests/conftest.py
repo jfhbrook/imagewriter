@@ -5,8 +5,17 @@ from unittest.mock import Mock
 
 import pytest
 
+from imagewriter.base.character import Language
+from imagewriter.base.pitch import Pitch
+from imagewriter.base.quality import Quality
 from imagewriter.base.settings import Settings
-from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
+from imagewriter.base.switch import (
+    DIPSwitch,
+    DIPSwitches,
+    SoftwareSwitch,
+    SoftwareSwitches,
+)
+from imagewriter.base.units import Inch
 from imagewriter.connection import Connection
 from imagewriter.container import Container
 from imagewriter.encoding import (
@@ -120,12 +129,47 @@ def software_switches(container: Container) -> SoftwareSwitches:
 
 
 @pytest.fixture
+def anti_software_switches(software_switches: SoftwareSwitches) -> SoftwareSwitches:
+    return SoftwareSwitches.replace(
+        software_switches,
+        language=Language.GERMAN,
+        software_select_response_disabled=not software_switches.software_select_response_disabled,
+        lf_when_line_full=not software_switches.lf_when_line_full,
+        print_commands=not software_switches.print_commands,
+        auto_lf_after_cr=not software_switches.auto_lf_after_cr,
+        slashed_zero=not software_switches.slashed_zero,
+        perforation_skip_disabled=not software_switches.perforation_skip_disabled,
+        ignore_eighth_data_bit=not software_switches.ignore_eighth_data_bit,
+    )
+
+
+@pytest.fixture
 def settings(
     container: Container, dip_switches: DIPSwitches, software_switches: SoftwareSwitches
 ) -> Generator[Settings]:
     # TODO: This is because I override default settings in the container - it's warty
     with container.settings.override(Settings(dip_switches, software_switches)):
         yield container.settings()
+
+
+@pytest.fixture
+def anti_settings(dip_switches: DIPSwitches, settings: Settings) -> Settings:
+
+    return Settings(
+        dip_switches=DIPSwitches(set(DIPSwitch) - dip_switches.switches),
+        software_switches=SoftwareSwitches(
+            set(SoftwareSwitch) - settings.software_switches.switches
+        ),
+        left_margin=2 * settings.left_margin,
+        page_length=Inch(11 if dip_switches.form_length == 12 else 12),
+        pitch=Pitch.ELITE_PROPORTIONAL,
+        tab_stops=[Inch(0.5), Inch(1.0), Inch(1.5)],
+        lines_per_inch=6 if settings.lines_per_inch == 8 else 8,
+        cr_insertion=not settings.cr_insertion,
+        paper_out_sensor=not settings.paper_out_sensor,
+        quality=Quality.NEAR_LETTER_QUALITY,
+        emoji_codes=not settings.emoji_codes,
+    )
 
 
 @pytest.fixture

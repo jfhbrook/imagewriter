@@ -71,6 +71,10 @@ class DIPSwitches:
 
     @property
     def language(self: Self) -> Language:
+        """
+        The default language.
+        """
+
         key: int = 0b000
         if DIPSwitch.LANGUAGE_1 in self.switches:
             key |= 0b100
@@ -83,14 +87,26 @@ class DIPSwitches:
 
     @property
     def form_length(self: Self) -> FormLength:
+        """
+        The default form length.
+        """
+
         return 12 if DIPSwitch.FORM_LENGTH in self.switches else 11
 
     @property
     def perforation_skip(self: Self) -> bool:
+        """
+        Whether or not to skip paper perforations.
+        """
+
         return DIPSwitch.PERFORATION_SKIP in self.switches
 
     @property
     def pitch(self: Self) -> Pitch:
+        """
+        The default pitch.
+        """
+
         key: int = 0b00
         if DIPSwitch.PITCH_1 in self.switches:
             key |= 0b10
@@ -101,10 +117,18 @@ class DIPSwitches:
 
     @property
     def auto_lf_after_cr(self: Self) -> bool:
+        """
+        Whether or not to automatically insert a line feed after a carriage return.
+        """
+
         return DIPSwitch.AUTO_LF_AFTER_CR in self.switches
 
     @property
     def baud_rate(self: Self) -> BaudRate:
+        """
+        The printer baud rate.
+        """
+
         key: int = 0b00
         if DIPSwitch.BAUD_RATE_1 in self.switches:
             key |= 0b10
@@ -115,6 +139,10 @@ class DIPSwitches:
 
     @property
     def protocol(self: Self) -> SerialProtocol:
+        """
+        Whether or not to use hardware or software flow control.
+        """
+
         return (
             SerialProtocol.XONXOFF
             if DIPSwitch.PROTOCOL in self.switches
@@ -293,16 +321,28 @@ class SoftwareSwitchLanguage:
 
 
 class SoftwareSwitches:
+    """
+    The state of software switches.
+    """
+
     def __init__(self: Self, switches: set[SoftwareSwitch]) -> None:
         self.switches = switches
 
     @classmethod
     def defaults(cls: type[Self], dip_switches: DIPSwitches) -> Self:
+        """
+        Default switch settings, given a DIP switch configuration.
+        """
+
         switches = SoftwareSwitch.defaults(dip_switches)
         return cls(switches)
 
     @property
     def language(self: Self) -> Language:
+        """
+        The currently active language.
+        """
+
         return SoftwareSwitchLanguage.language(self.switches)
 
     @language.setter
@@ -311,6 +351,10 @@ class SoftwareSwitches:
 
     @property
     def software_select_response_disabled(self: Self) -> bool:
+        """
+        Whether or not software select is disabled.
+        """
+
         return SoftwareSwitch.SOFTWARE_SELECT_RESPONSE_DISABLED in self.switches
 
     @software_select_response_disabled.setter
@@ -322,6 +366,11 @@ class SoftwareSwitches:
 
     @property
     def lf_when_line_full(self: Self) -> bool:
+        """
+        Whether or not the ImageWriter II will insert a line feed when the current line
+        is full.
+        """
+
         return SoftwareSwitch.LF_WHEN_LINE_FULL in self.switches
 
     @lf_when_line_full.setter
@@ -333,6 +382,10 @@ class SoftwareSwitches:
 
     @property
     def print_commands(self: Self) -> PrintCommands:
+        """
+        Which commands trigger the ImageWriter II to print.
+        """
+
         return (
             PrintCommands.CR_LF_AND_FF
             if SoftwareSwitch.PRINT_COMMANDS_INCLUDE_LF_FF in self.switches
@@ -348,6 +401,11 @@ class SoftwareSwitches:
 
     @property
     def auto_lf_after_cr(self: Self) -> bool:
+        """
+        Whether or not the ImageWriter II will automatically insert a line feed after
+        a carriage return.
+        """
+
         return SoftwareSwitch.AUTO_LF_AFTER_CR in self.switches
 
     @auto_lf_after_cr.setter
@@ -359,6 +417,10 @@ class SoftwareSwitches:
 
     @property
     def slashed_zero(self: Self) -> bool:
+        """
+        Whether or not zeros have a slash.
+        """
+
         return SoftwareSwitch.SLASHED_ZERO in self.switches
 
     @slashed_zero.setter
@@ -370,6 +432,10 @@ class SoftwareSwitches:
 
     @property
     def perforation_skip_disabled(self: Self) -> bool:
+        """
+        When true, the printer will not attempt to skip perforations in tracked paper.
+        """
+
         return SoftwareSwitch.PERFORATION_SKIP_DISABLED in self.switches
 
     @perforation_skip_disabled.setter
@@ -381,6 +447,10 @@ class SoftwareSwitches:
 
     @property
     def ignore_eighth_data_bit(self: Self) -> bool:
+        """
+        Whether or not to ignore the eighth data bit.
+        """
+
         return SoftwareSwitch.IGNORE_EIGHTH_DATA_BIT in self.switches
 
     @ignore_eighth_data_bit.setter
@@ -392,12 +462,27 @@ class SoftwareSwitches:
 
     @classmethod
     def replace(cls: type[Self], self: Self, **changes: Any) -> Self:
+        """
+        Create a new instance with updated properties.
+        """
+
         new = cls(self.switches.copy())
 
         for name, value in changes.items():
             setattr(new, name, value)
 
         return new
+
+    @classmethod
+    def apply(cls: type[Self], self: Self, other: Self) -> None:
+        """
+        Apply the configuration on an instance of `SoftwareSwitches` to an existing
+        instance. Used to avoid replacing an existing reference.
+        """
+
+        # maintaining the identity of switches - hold my beer
+        self.switches &= set()
+        self.switches |= other.switches
 
     def __repr__(self: Self) -> str:
         return f"SoftwareSwitches({self.switches!r})"

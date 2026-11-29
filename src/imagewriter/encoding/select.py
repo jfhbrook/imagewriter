@@ -6,7 +6,7 @@ deselect.
 
 Note that, when selected, the ImageWriter II will set its DTR signal to false,
 meaning any device using software select will need to ignore its DTR signal
-(typically wired to the CTS line under rs-232) in order to deselect the
+(typically wired to the CTS line under RS-232) in order to deselect the
 printer.
 
 By default, the ImageWriter II will not respond to these commands. To enable

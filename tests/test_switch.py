@@ -57,3 +57,20 @@ def test_software_switch_language(
     language: Language, switches: set[SoftwareSwitch]
 ) -> None:
     assert SoftwareSwitchLanguage.closed(language) == switches
+    assert SoftwareSwitchLanguage.open(language) & switches == set()
+
+
+def test_software_switch_replace(
+    software_switches: SoftwareSwitches, anti_software_switches: SoftwareSwitches
+) -> None:
+    assert anti_software_switches != software_switches
+    assert anti_software_switches.switches & software_switches.switches == set()
+
+
+def test_software_switch_apply(
+    software_switches: SoftwareSwitches, anti_software_switches: SoftwareSwitches
+) -> None:
+    SoftwareSwitches.apply(software_switches, anti_software_switches)
+
+    assert anti_software_switches != software_switches
+    assert anti_software_switches.switches == software_switches.switches
