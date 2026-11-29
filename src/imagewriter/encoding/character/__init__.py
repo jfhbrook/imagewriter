@@ -4,7 +4,6 @@ from typing import Self
 from imagewriter.base.character import (
     Character,
     CustomCharacter,
-    Language,
     LanguageCharacter,
     MouseTextCharacter,
     Text,
@@ -33,23 +32,11 @@ class CharacterEncoder:
 
     def __init__(self: Self, settings: Settings) -> None:
         self.settings = settings
-        default_mode: LanguageMode = LanguageMode(self.language)
+        default_mode: LanguageMode = LanguageMode(self.settings.language)
 
         self.default_mode: LanguageMode = default_mode
         self.language_mode: LanguageMode = default_mode
         self.mode: Mode = default_mode
-
-    @property
-    def language(self: Self) -> Language:
-        return self.settings.language
-
-    @property
-    def include_eighth_data_bit(self: Self) -> bool:
-        return self.settings.include_eighth_data_bit
-
-    @property
-    def emoji_codes(self: Self) -> bool:
-        return self.settings.emoji_codes
 
     @property
     def map_ascii(self: Self) -> bool:
@@ -59,7 +46,7 @@ class CharacterEncoder:
         Mapping to high ASCII is only necessary if the eighth data bit is not included.
         """
 
-        return not self.include_eighth_data_bit
+        return not self.settings.include_eighth_data_bit
 
     def _next_mode(self: Self, character: Character) -> Mode:
         if isinstance(character, LanguageCharacter):
@@ -112,7 +99,7 @@ class CharacterEncoder:
         mode: Mode = self.language_mode
         buffer: bytes = b""
 
-        for ch in extract_characters(*text, emoji_codes=self.emoji_codes):
+        for ch in extract_characters(*text, emoji_codes=self.settings.emoji_codes):
             # Get the new mode
             mode = self._next_mode(ch)
 

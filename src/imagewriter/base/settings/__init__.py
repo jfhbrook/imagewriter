@@ -14,8 +14,32 @@ class Settings:
     """
     ImageWriter II global settings.
 
-    Most of these settings are controlled on the printer by a combination of physical
-    DIP switches and in-memory software switches.
+    These settings include those controlled by software switches. However, they also
+    include other settings managed through separate commands (such as pitch), as well
+    as some attributes only relevant to this Python package.
+
+    This class is typically used not to track the current state of the printer, but the
+    intended state of the printer at the start of a print job. These settings are
+    typically passed to `imagewriter.encoding.settings.apply_settings` to ensure they
+    are active.
+
+    Note that some default configuration is set through DIP switches, despite not being
+    configured through software switches.
+
+    Attributes:
+        software_switches (SoftwareSwitches): The underlying software switches.
+        left_margin (Distance): The configured size of the left margin.
+        page_length (Distance): The configured length of a page (11 or 12 inches).
+        pitch (Pitch): The configured pitch.
+        tab_stops (list[Length]): The configured tab stops.
+        distance_between_lines (Distance): The distance between lines.
+        cr_insertion (bool): Whether or not to insert carriage returns when
+            encountering a line feed.
+        paper_out_sensor (bool): Whether or not the printer enters select mode when
+            paper runs out.
+        quality (Quality): The configured print quality.
+        emoji_codes (bool): Whether or not character encoding respects Slack style
+            emoji codes.
     """
 
     def __init__(
@@ -27,11 +51,15 @@ class Settings:
         pitch: Pitch | None = None,
         tab_stops: list[Length] | None = None,
         distance_between_lines: Distance | None = None,
+        lines_per_inch: LinesPerInch | None = None,
         cr_insertion: bool = False,
         paper_out_sensor: bool = True,
         quality: Quality = Quality.DRAFT,
         emoji_codes: bool = True,
     ) -> None:
+        if distance_between_lines is not None and lines_per_inch is not None:
+            raise ValueError("Must set either distance_between_lines or lines_per_inch")
+
         self._dip_switches = dip_switches
         self.software_switches = software_switches
 
@@ -41,9 +69,15 @@ class Settings:
         )
         self.pitch = pitch if pitch is not None else dip_switches.pitch
         self.tab_stops = tab_stops if tab_stops is not None else []
-        self.distance_between_lines = (
-            distance_between_lines if distance_between_lines is not None else Pica(1)
-        )
+
+        if lines_per_inch:
+            self.lines_per_inch = lines_per_inch
+        else:
+            self.distance_between_lines = (
+                distance_between_lines
+                if distance_between_lines is not None
+                else Pica(1)
+            )
         self.cr_insertion = cr_insertion
         self.paper_out_sensor = paper_out_sensor
         self.quality = quality
@@ -51,6 +85,10 @@ class Settings:
 
     @property
     def language(self: Self) -> Language:
+        """
+        The configured language.
+        """
+
         return self.software_switches.language
 
     @language.setter
@@ -99,6 +137,13 @@ class Settings:
 
     @property
     def software_select_response(self: Self) -> bool:
+        """
+        Whether or not software select is enabled.
+
+        Note that this is semantically the opposite of how software select response is
+        tracked in software switches.
+        """
+
         return not self.software_switches.software_select_response_disabled
 
     @software_select_response.setter
@@ -107,6 +152,13 @@ class Settings:
 
     @property
     def include_eighth_data_bit(self: Self) -> bool:
+        """
+        Whether or not to include the eighth data bit.
+
+        Note that this is semantically the opposite of how the treatment of the eighth
+        data bit is tracked in software switches.
+        """
+
         return not self.software_switches.ignore_eighth_data_bit
 
     @include_eighth_data_bit.setter
@@ -115,7 +167,12 @@ class Settings:
 
     @property
     def lines_per_inch(self: Self) -> LinesPerInch:
-        value = int(72 / self.distance_between_lines.points)
+        """
+        The amount of lines per inch. Note that this is inversely proportional to the
+        configured distance between lines.
+        """
+
+        value = 72 // self.distance_between_lines.points
         return cast(LinesPerInch, value)
 
     @lines_per_inch.setter
@@ -130,6 +187,10 @@ class Settings:
 
     @classmethod
     def replace(cls: type[Self], self: Self, **changes: Any) -> Self:
+        """
+        Create a new instance with updated properties.
+        """
+
         new = cls(
             dip_switches=self._dip_switches,
             software_switches=SoftwareSwitches.replace(self.software_switches),
@@ -151,9 +212,12 @@ class Settings:
 
     @classmethod
     def apply(cls: type[Self], self: Self, other: Self) -> None:
-        # maintaining the identity of switches - hold my beer
-        self.software_switches.switches &= set()
-        self.software_switches.switches |= other.software_switches.switches
+        """
+        Apply the settings on an instance of `Settings` to an existing instance. Used
+        to avoid replacing an existing settings reference.
+        """
+
+        SoftwareSwitches.apply(self.software_switches, other.software_switches)
 
         self.left_margin = other.left_margin
         self.page_length = other.page_length

@@ -52,3 +52,49 @@ def test_default_settings(
     assert not settings.software_select_response
     # serial
     assert not settings.include_eighth_data_bit
+
+
+def test_settings_replace(settings: Settings, anti_settings: Settings) -> None:
+    assert anti_settings != settings
+
+    assert (
+        anti_settings.software_switches.switches & settings.software_switches.switches
+        == set()
+    )
+
+    for name in [
+        "left_margin",
+        "page_length",
+        "pitch",
+        "tab_stops",
+        "distance_between_lines",
+        "lines_per_inch",
+        "cr_insertion",
+        "paper_out_sensor",
+        "quality",
+        "emoji_codes",
+    ]:
+        assert getattr(anti_settings, name) != getattr(settings, name)
+
+
+def test_settings_apply(settings: Settings, anti_settings: Settings) -> None:
+    Settings.apply(settings, anti_settings)
+    assert anti_settings != settings
+
+    assert (
+        anti_settings.software_switches.switches == settings.software_switches.switches
+    )
+
+    for name in [
+        "left_margin",
+        "page_length",
+        "pitch",
+        "tab_stops",
+        "distance_between_lines",
+        "lines_per_inch",
+        "cr_insertion",
+        "paper_out_sensor",
+        "quality",
+        "emoji_codes",
+    ]:
+        assert getattr(anti_settings, name) == getattr(settings, name)

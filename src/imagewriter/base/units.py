@@ -5,7 +5,7 @@ between them.
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Self, TypeVar
+from typing import Any, Self, TypeVar
 
 from imagewriter.base.pitch import Pitch
 
@@ -96,6 +96,27 @@ class Distance(ABC):
 
     def into(self: Self, cls: type[D]) -> D:
         return cls.from_(self)
+
+    def __mul__(self: Self, other: Any) -> Self:
+        if isinstance(other, (int, float)):
+            return self.__class__(self.value * other)
+
+        raise ValueError("Value must be an int or float")
+
+    def __rmul__(self: Self, other: Any) -> Self:
+        return self.__mul__(other)
+
+    def __truediv__(self: Self, other: Any) -> Self:
+        if isinstance(other, (int, float)):
+            return self.__class__(self.value / other)
+
+        raise ValueError("Value must be an int or float")
+
+    def __floordiv__(self: Self, other: Any) -> Self:
+        if isinstance(other, (int, float)):
+            return self.__class__(self.value // other)
+
+        raise ValueError("Value must be an int or float")
 
     def __str__(self: Self) -> str:
         return f"{self.value} {self.name}"
