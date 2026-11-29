@@ -114,7 +114,7 @@ Additionally, the host and device do not share `DTR` and `DSR` signals. This is 
 
 ### Differences from Apple Documentation
 
-This information in this section is different from that in the [ImageWriter II Technical Reference Manual](./imagewriter-ii-technical-reference-manual.pd). This is because the Apple documentation makes a number of incorrect assertions about how an RS-232 host would treat its pins.
+This information in this section is different from that in the [ImageWriter II Technical Reference Manual](./imagewriter-ii-technical-reference-manual.pdf). This is because the Apple documentation makes a number of incorrect assertions about how an RS-232 host would treat its pins.
 
 In short: Apple suggests connecting pin 1 to `DSR` and `DCD`, rather than to `CTS`; and connecting pin 2 to `DTR` instead of `RTS`. Rather than using `RTS` and `CTS` as they typically are today, Apple expects the `DSR` and `DTR` to be repurposed for the `RTS`/`CTS` use case, with `DCD` repurposed for the use case of `DSR`.
 

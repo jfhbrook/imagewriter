@@ -44,6 +44,7 @@ dev = [
   "syrupy",
   "types-pyserial",
   "validate-pyproject[all]",
+  "mkdocs-mermaid2-plugin>=1.2.3",
 ]
 
 [build-system]
