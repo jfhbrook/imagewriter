@@ -1,6 +1,12 @@
 """
 Various distance/length units supported by the ImageWriter II, and conversions
 between them.
+
+Attributes:
+    VERTICAL_RESOLUTION: The vertical resolution of the ImageWriter II (1/144 in)
+    Length: A `Distance` or an `int`. For commands that take a Length, integer values
+        are passed directly, while `Distance` values are converted to the appropriate
+        integer value.
 """
 
 from abc import ABC, abstractmethod
@@ -74,7 +80,7 @@ class Distance(ABC):
 
     def horizontal_dpi(self: Self, pitch: Pitch) -> int:
         """
-        The distance in horizontal dots per inch, as in graphics mode.
+        The distance in horizontal dots per inch, as in graphics mode, depending on pitch.
         """
 
         return int(self.inches * pitch.horizontal_resolution)
@@ -236,9 +242,6 @@ class Pica(Distance):
     def from_(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.picas)
 
-
-# A length is represented either as a Distance, or as a raw int value. This allows for
-# passing either structured Distances or raw length values to encoding functions.
 
 Length = Distance | int
 
