@@ -1,13 +1,17 @@
-from typing import Any, Self, cast
+from pprint import pformat
+from typing import Any, Protocol, Self, cast
 
 from imagewriter.base.character import Language
 from imagewriter.base.motion import LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
-from imagewriter.base.settings.format import format_settings
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
 from imagewriter.base.units import Distance, Inch, Length, Pica, Point
+
+
+class SettingsFormatter(Protocol):
+    def format_settings(self: Self, settings: Settings) -> str: ...
 
 
 class Settings:
@@ -183,7 +187,10 @@ class Settings:
             self.distance_between_lines = Point(9)
 
     def __str__(self: Self) -> str:
-        return format_settings(self)
+        return pformat(self)
+
+    def format(self: Self, formatter: SettingsFormatter) -> str:
+        return formatter.format_settings(self)
 
     @classmethod
     def replace(cls: type[Self], self: Self, **changes: Any) -> Self:
