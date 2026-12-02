@@ -1,0 +1,45 @@
+# serializer version: 1
+# name: test_dip_switch_format
+  '''
+  Position    Status    Description
+  ----------  --------  -----------------------------------------
+  1-1         OFF       Language 1
+  1-2         OFF       Language 2
+  1-3         OFF       Language 3
+  1-4         OFF       Form length
+  1-5         OFF       Perforation skip
+  1-6         ON        Pitch 1
+  1-7         OFF       Pitch 2
+  1-8         OFF       Automatic line feed after carriage return
+  2-1         ON        Baud rate 1
+  2-2         ON        Baud rate 2
+  2-3         OFF       Serial protocol
+  2-4         OFF       Option card
+  '''
+# ---
+# name: test_dip_switch_repr
+  "DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>})"
+# ---
+# name: test_dip_switch_str
+  'DIPSwitches(1-1=OFF, 1-2=OFF, 1-3=OFF, 1-4=OFF, 1-5=OFF, 1-6=ON, 1-7=OFF, 1-8=OFF, 2-1=ON, 2-2=ON, 2-3=OFF, 2-4=OFF)'
+# ---
+# name: test_software_switch_format
+  '''
+  Name                               Value    Description
+  ---------------------------------  -------  -------------------------------------------------------
+  language                           ON       Languages supported by the ImageWriter II
+  software_select_response_disabled  ON       Returns True when the argument is true, False otherwise
+  lf_when_line_full                  OFF      Returns True when the argument is true, False otherwise
+  print_commands                     ON       Settings for valid print commands
+  auto_lf_after_cr                   OFF      Returns True when the argument is true, False otherwise
+  slashed_zero                       OFF      Returns True when the argument is true, False otherwise
+  perforation_skip_disabled          ON       Returns True when the argument is true, False otherwise
+  ignore_eighth_data_bit             ON       Returns True when the argument is true, False otherwise
+  '''
+# ---
+# name: test_software_switch_repr
+  'SoftwareSwitches(switches={<SoftwareSwitch.SOFTWARE_SELECT_RESPONSE_DISABLED: 16>, <SoftwareSwitch.PRINT_COMMANDS_INCLUDE_LF_FF: 64>, <SoftwareSwitch.PERFORATION_SKIP_DISABLED: 1024>, <SoftwareSwitch.IGNORE_EIGHTH_DATA_BIT: 8192>})'
+# ---
+# name: test_software_switch_str
+  'SoftwareSwitches(1=OFF, 2=OFF, 4=OFF, 16=ON, 32=OFF, 64=ON, 128=OFF, 256=OFF, 1024=ON, 8192=ON)'
+# ---

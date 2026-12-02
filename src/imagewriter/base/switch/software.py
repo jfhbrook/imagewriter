@@ -6,161 +6,13 @@ in-memory software switches.
 from enum import Enum
 from typing import Any, Self
 
+from tabulate import tabulate
+
 from imagewriter.base.character import Language
-from imagewriter.base.motion import FormLength
-from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
-from imagewriter.serial import BaudRate, SerialProtocol
-
-LANGUAGE_LOOKUP = {
-    0b000: Language.AMERICAN,
-    0b100: Language.ITALIAN,
-    0b010: Language.DANISH,
-    0b110: Language.BRITISH,
-    0b001: Language.GERMAN,
-    0b101: Language.SWEDISH,
-    0b011: Language.FRENCH,
-    0b111: Language.SPANISH,
-}
-
-BAUD_RATE_LOOKUP: dict[int, BaudRate] = {
-    0b00: 300,
-    0b10: 1200,
-    0b01: 2400,
-    0b11: 9600,
-}
-
-PITCH_LOOKUP = {
-    0b00: Pitch.PICA,
-    0b10: Pitch.ELITE,
-    0b01: Pitch.ULTRACONDENSED,
-    0b11: Pitch.ELITE_PROPORTIONAL,
-}
-
-
-class DIPSwitch(Enum):
-    """
-    A DIP switch.
-    """
-
-    LANGUAGE_1 = "1-1"
-    LANGUAGE_2 = "1-2"
-    LANGUAGE_3 = "1-3"
-    FORM_LENGTH = "1-4"
-    PERFORATION_SKIP = "1-5"
-    PITCH_1 = "1-6"
-    PITCH_2 = "1-7"
-    AUTO_LF_AFTER_CR = "1-8"
-    BAUD_RATE_1 = "2-1"
-    BAUD_RATE_2 = "2-2"
-    PROTOCOL = "2-3"
-    OPTION_CARD = "2-4"
-
-
-class DIPSwitches:
-    """
-    DIP switch settings, as per Chapter 2 of the ImageWriter II Technical
-    Reference Manual
-
-    This class wraps a set of DIPSwitch and exposes semantic properties encoded
-    by those switches.
-    """
-
-    def __init__(self: Self, switches: set[DIPSwitch]) -> None:
-        self.switches = switches
-
-    @property
-    def language(self: Self) -> Language:
-        """
-        The default language.
-        """
-
-        key: int = 0b000
-        if DIPSwitch.LANGUAGE_1 in self.switches:
-            key |= 0b100
-        if DIPSwitch.LANGUAGE_2 in self.switches:
-            key |= 0b010
-        if DIPSwitch.LANGUAGE_3 in self.switches:
-            key |= 0b001
-
-        return LANGUAGE_LOOKUP[key]
-
-    @property
-    def form_length(self: Self) -> FormLength:
-        """
-        The default form length.
-        """
-
-        return 12 if DIPSwitch.FORM_LENGTH in self.switches else 11
-
-    @property
-    def perforation_skip(self: Self) -> bool:
-        """
-        Whether or not to skip paper perforations.
-        """
-
-        return DIPSwitch.PERFORATION_SKIP in self.switches
-
-    @property
-    def pitch(self: Self) -> Pitch:
-        """
-        The default pitch.
-        """
-
-        key: int = 0b00
-        if DIPSwitch.PITCH_1 in self.switches:
-            key |= 0b10
-        if DIPSwitch.PITCH_2 in self.switches:
-            key |= 0b01
-
-        return PITCH_LOOKUP[key]
-
-    @property
-    def auto_lf_after_cr(self: Self) -> bool:
-        """
-        Whether or not to automatically insert a line feed after a carriage return.
-        """
-
-        return DIPSwitch.AUTO_LF_AFTER_CR in self.switches
-
-    @property
-    def baud_rate(self: Self) -> BaudRate:
-        """
-        The printer baud rate.
-        """
-
-        key: int = 0b00
-        if DIPSwitch.BAUD_RATE_1 in self.switches:
-            key |= 0b10
-        if DIPSwitch.BAUD_RATE_2 in self.switches:
-            key |= 0b01
-
-        return BAUD_RATE_LOOKUP[key]
-
-    @property
-    def protocol(self: Self) -> SerialProtocol:
-        """
-        Whether or not to use hardware or software flow control.
-        """
-
-        return (
-            SerialProtocol.XONXOFF
-            if DIPSwitch.PROTOCOL in self.switches
-            else SerialProtocol.HARDWARE_HANDSHAKE
-        )
-
-    @classmethod
-    def defaults(cls: type[Self]) -> Self:
-        """
-        The factory default DIP switch settings for printers sold in
-        North America, as per Chapter 2 of the ImageWriter II Technical
-        Reference Manual.
-        """
-
-        return cls({DIPSwitch.PITCH_1, DIPSwitch.BAUD_RATE_1, DIPSwitch.BAUD_RATE_2})
-
-    def __repr__(self: Self) -> str:
-        return "DIPSwitches({self.switches})"
+from imagewriter.base.switch.constants import LANGUAGE_LOOKUP
+from imagewriter.base.switch.dip import DIPSwitches
+from imagewriter.base.switch.format import format_switches
 
 
 class SoftwareSwitch(Enum):
@@ -278,6 +130,30 @@ class SoftwareSwitchLanguage:
         } - cls.closed(language)
 
 
+def table(switches: SoftwareSwitches) -> list[list[str]]:
+    def _from_doc(name: str) -> tuple[str, str]:
+        doc = getattr(switches, name).__doc__.strip()
+        desc = doc.split("\n")[0]
+
+        return (name, desc.removesuffix("."))
+
+    fields = [
+        _from_doc("language"),
+        _from_doc("software_select_response_disabled"),
+        _from_doc("lf_when_line_full"),
+        _from_doc("print_commands"),
+        _from_doc("auto_lf_after_cr"),
+        _from_doc("slashed_zero"),
+        _from_doc("perforation_skip_disabled"),
+        _from_doc("ignore_eighth_data_bit"),
+    ]
+
+    return [
+        [name, "ON" if getattr(switches, name) else "OFF", description]
+        for name, description in fields
+    ]
+
+
 class SoftwareSwitches:
     """
     The state of software switches.
@@ -325,8 +201,7 @@ class SoftwareSwitches:
     @property
     def lf_when_line_full(self: Self) -> bool:
         """
-        Whether or not the ImageWriter II will insert a line feed when the current line
-        is full.
+        Automatically insert line feeds when lines are full.
         """
 
         return SoftwareSwitch.LF_WHEN_LINE_FULL in self.switches
@@ -341,7 +216,7 @@ class SoftwareSwitches:
     @property
     def print_commands(self: Self) -> PrintCommands:
         """
-        Which commands trigger the ImageWriter II to print.
+        Which commands trigger printing.
         """
 
         return (
@@ -360,8 +235,7 @@ class SoftwareSwitches:
     @property
     def auto_lf_after_cr(self: Self) -> bool:
         """
-        Whether or not the ImageWriter II will automatically insert a line feed after
-        a carriage return.
+        Automatically insert a line feed after a carriage return.
         """
 
         return SoftwareSwitch.AUTO_LF_AFTER_CR in self.switches
@@ -391,7 +265,7 @@ class SoftwareSwitches:
     @property
     def perforation_skip_disabled(self: Self) -> bool:
         """
-        When true, the printer will not attempt to skip perforations in tracked paper.
+        Whether or not skipping perforations on tractor feed paper is disabled.
         """
 
         return SoftwareSwitch.PERFORATION_SKIP_DISABLED in self.switches
@@ -443,4 +317,12 @@ class SoftwareSwitches:
         self.switches |= other.switches
 
     def __repr__(self: Self) -> str:
-        return f"SoftwareSwitches({self.switches!r})"
+        return f"SoftwareSwitches(switches={self.switches})"
+
+    def __str__(self: Self) -> str:
+        switches = format_switches(SoftwareSwitch, self)
+
+        return f"SoftwareSwitches({', '.join(switches)})"
+
+    def format(self: Self) -> str:
+        return tabulate(table(self), headers=["Name", "Value", "Description"])

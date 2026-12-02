@@ -125,7 +125,9 @@ class Distance(ABC):
         raise ValueError("Value must be an int or float")
 
     def __str__(self: Self) -> str:
-        return f"{self.value} {self.name}"
+        if int(self.value) == self.value:
+            return f"{int(self.value)} {self.name}"
+        return f"{self.value:.3f} {self.name}"
 
     def __repr__(self: Self) -> str:
         return f"{self.__class__.__name__}({self.value})"
