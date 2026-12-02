@@ -1,0 +1,28 @@
+# serializer version: 1
+# name: test_settings_format
+  '''
+  Name                      Value                 Description
+  ------------------------  --------------------  ------------------------------------------------------------------------
+  left_margin               0 in                  The configured size of the left margin
+  page_length               11 in                 The configured length of a page (11 or 12 inches)
+  pitch                     Elite                 The configured pitch
+  tab_stops                 ['0.083 in', '2 in']  The configured tab stops
+  distance_between_lines    1 p                   The distance between lines
+  lines_per_inch            6.0                   Convert a string or number to a floating-point number, if possible
+  cr_insertion              OFF                   Whether or not to insert carriage returns when encountering a line feed.
+  paper_out_sensor          ON                    Whether or not the printer enters select mode when paper runs out
+  quality                   1                     The configured print quality
+  emoji_codes               ON                    Whether or not character encoding respects Slack style emoji codes
+  language                  American              Languages supported by the ImageWriter II
+  slashed_zero              OFF                   Returns True when the argument is true, False otherwise
+  lf_when_line_full         OFF                   Returns True when the argument is true, False otherwise
+  auto_lf_after_cr          OFF                   Returns True when the argument is true, False otherwise
+  perforation_skip          OFF                   Returns True when the argument is true, False otherwise
+  print_commands            True                  Settings for valid print commands
+  software_select_response  OFF                   Returns True when the argument is true, False otherwise
+  include_eighth_data_bit   OFF                   Returns True when the argument is true, False otherwise
+  '''
+# ---
+# name: test_settings_str
+  "Settings(left_margin=Inch(0.0), page_length=Inch(11.0), pitch=<Pitch.ELITE: 'Elite'>, tab_stops=[Inch(0.08333333333333333), Inch(2.0)], distance_between_lines=Pica(1.0), lines_per_inch=6.0, cr_insertion=False, paper_out_sensor=True, quality=<Quality.DRAFT: '1'>, emoji_codes=True, language=<Language.AMERICAN: 'American'>, slashed_zero=False, lf_when_line_full=False, auto_lf_after_cr=False, perforation_skip=False, print_commands=<PrintCommands.CR_LF_AND_FF: True>, software_select_response=False, include_eighth_data_bit=False)"
+# ---
