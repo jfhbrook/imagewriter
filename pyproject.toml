@@ -28,6 +28,9 @@ dependencies = [
   "ipywidgets >= 8.1.9, < 9",
   "parsy>=2.2",
   "pyserial >= 3.5, < 4",
+  "structlog>=26.1.0",
+  "tabulate>=0.10.0",
+  "types-tabulate>=0.10.0.20261006",
 ]
 
 [dependency-groups]
@@ -67,3 +70,8 @@ testpaths = [ "tests" ]
 
 [tool.pyright]
 include = ["src", "tests"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "imagewriter.config.setting"
+]
