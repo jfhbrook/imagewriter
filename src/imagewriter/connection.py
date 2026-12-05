@@ -2,18 +2,20 @@
 Connection management for the ImageWriter II.
 """
 
-import logging
 import queue
+import time
 from collections.abc import Generator, Sequence
 from concurrent.futures import ALL_COMPLETED, Executor, Future, wait
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Self
 
+import structlog
+
 from imagewriter.encoding import Command
 from imagewriter.serial import Serial
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger()
 
 
 class Shutdown(Exception):
@@ -74,16 +76,16 @@ class Connection:
 
         self._done = self._executor.submit(self._worker)
 
-        logger.debug("Connection established")
-
     def shutdown(self: Self) -> None:
         """
         Shut down the connection.
         """
 
         self._running = False
-        self._cancel(self._commands)
-        self._cancel(self._interrupts)
+        n_c = self._cancel(self._commands)
+        n_i = self._cancel(self._interrupts)
+
+        logger.debug("Canceled %d commands and %d interrupts after shutdown", n_c, n_i)
 
         done, _ = wait([self._done], return_when=ALL_COMPLETED)
 
@@ -104,7 +106,7 @@ class Connection:
         request = Request(list(commands), result)
         self._commands.put(request)
 
-        logger.debug(f"Staged commands: {commands}")
+        logger.debug("Queued %d commands", len(commands), commands=commands)
 
         return result
 
@@ -120,7 +122,7 @@ class Connection:
         request = Request(list(commands), result)
         self._interrupts.put(request)
 
-        logger.debug(f"Staged interrupts: {commands}")
+        logger.debug("Queued %d interrupts", len(commands), commands=commands)
         return result
 
     def _worker(self: Self) -> None:
@@ -141,7 +143,6 @@ class Connection:
                     self._write_commands(request)
                 except queue.Empty:
                     # No ready command - that's OK
-                    logger.debug("Waiting for commands...")
                     self.serial.tick()
             except Interrupted:
                 pass
@@ -158,7 +159,7 @@ class Connection:
 
         counter = Counter()
 
-        logger.debug(f"Received commands for write: {commands}")
+        logger.debug("Writing %d commands", len(commands), commands=commands)
 
         try:
             for command in commands:
@@ -196,9 +197,9 @@ class Connection:
 
         # Cancel in-flight commands if there were interrupts
         if interrupted:
-            logger.debug("Interrupts executed - canceling remaining commands")
+            n = self._cancel(self._commands)
 
-            self._cancel(self._commands)
+            logger.debug("Canceled %d commands after interrupts", n)
 
             raise Interrupted()
 
@@ -211,12 +212,10 @@ class Connection:
         commands = request.commands
         result = request.result
 
-        logger.debug(f"Received commands for write: {commands}")
+        logger.debug("Writing %d interrupts...", len(commands), commands=commands)
 
         try:
             # Ignore RTS/CTS
-            logger.debug("Entering interrupt mode...")
-
             with self.serial.interrupt_mode():
                 # Write the commands
                 for command in commands:
@@ -225,8 +224,6 @@ class Connection:
                     counter.add(count)
 
             self.serial.flush()
-
-            logger.debug("Connection flushed after writing interrupts")
 
             result.set_result(counter.count)
         except Interrupted, Shutdown:
@@ -242,7 +239,9 @@ class Connection:
         # for the CTS line to be asserted, and flushing the connection afterwards.
         #
 
-        logger.debug("Waiting for CTS to be asserted...")
+        logger.debug("Waiting for CTS to be asserted")
+
+        start = time.perf_counter()
 
         self._breathe()
 
@@ -250,7 +249,13 @@ class Connection:
             self._breathe()
             self.serial.tick()
 
-        logger.debug("CTS is asserted")
+        end = time.perf_counter()
+
+        wait_time = end - start
+
+        logger.debug(
+            "CTS is asserted after %.2f seconds", wait_time, wait_time=wait_time
+        )
 
         self._breathe()
 
@@ -260,8 +265,6 @@ class Connection:
 
         self._breathe()
 
-        logger.debug("Connection flushed after writing command")
-
     def _breathe(self: Self) -> None:
         #
         # Check that the worker isn't supposed to be running.
@@ -270,16 +273,20 @@ class Connection:
         if not self._running:
             raise Shutdown()
 
-    def _cancel(self: Self, requests: queue.Queue[Request]) -> None:
+    def _cancel(self: Self, requests: queue.Queue[Request]) -> int:
         #
         # Cancel all in-flight requests in a queue.
         #
+
+        count = 0
 
         try:
             while True:
                 request = requests.get_nowait()
                 request.result.cancel()
 
-                logger.debug(f"Request canceled: {request.commands}")
+                count += 1
         except queue.Empty:
-            logger.debug("No requests canceled")
+            pass
+
+        return count

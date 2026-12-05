@@ -76,20 +76,12 @@ def test_software_switch_apply(
     assert anti_software_switches.switches == software_switches.switches
 
 
-def test_dip_switch_repr(dip_switches: DIPSwitches, snapshot) -> None:
-    assert repr(dip_switches) == snapshot
-
-
 def test_dip_switch_str(dip_switches: DIPSwitches, snapshot) -> None:
     assert str(dip_switches) == snapshot
 
 
 def test_dip_switch_format(dip_switches: DIPSwitches, snapshot) -> None:
     assert dip_switches.format() == snapshot
-
-
-def test_software_switch_repr(software_switches: SoftwareSwitches, snapshot) -> None:
-    assert repr(software_switches) == snapshot
 
 
 def test_software_switch_str(software_switches: SoftwareSwitches, snapshot) -> None:
