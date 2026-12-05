@@ -2,8 +2,8 @@ from collections.abc import Generator
 from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import contextmanager
 
+import structlog
 from dependency_injector import containers, providers
-from serial.tools.list_ports import comports
 
 from imagewriter.base.character import Language
 from imagewriter.base.settings import Settings
@@ -14,9 +14,11 @@ from imagewriter.render import DocumentRenderer, PandocRenderer, RichTextBuilder
 from imagewriter.serial import Serial
 from imagewriter.test import TestPage
 
+logger = structlog.get_logger()
+
 
 def provide_port() -> str:
-    return comports()[-1].device
+    return Serial.default_port()
 
 
 def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:

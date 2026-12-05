@@ -17,9 +17,6 @@
   2-4         OFF       Option card
   '''
 # ---
-# name: test_dip_switch_repr
-  "DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>})"
-# ---
 # name: test_dip_switch_str
   'DIPSwitches(1-1=OFF, 1-2=OFF, 1-3=OFF, 1-4=OFF, 1-5=OFF, 1-6=ON, 1-7=OFF, 1-8=OFF, 2-1=ON, 2-2=ON, 2-3=OFF, 2-4=OFF)'
 # ---
@@ -36,9 +33,6 @@
   perforation_skip_disabled          ON       Returns True when the argument is true, False otherwise
   ignore_eighth_data_bit             ON       Returns True when the argument is true, False otherwise
   '''
-# ---
-# name: test_software_switch_repr
-  'SoftwareSwitches(switches={<SoftwareSwitch.SOFTWARE_SELECT_RESPONSE_DISABLED: 16>, <SoftwareSwitch.PRINT_COMMANDS_INCLUDE_LF_FF: 64>, <SoftwareSwitch.PERFORATION_SKIP_DISABLED: 1024>, <SoftwareSwitch.IGNORE_EIGHTH_DATA_BIT: 8192>})'
 # ---
 # name: test_software_switch_str
   'SoftwareSwitches(1=OFF, 2=OFF, 4=OFF, 16=ON, 32=OFF, 64=ON, 128=OFF, 256=OFF, 1024=ON, 8192=ON)'

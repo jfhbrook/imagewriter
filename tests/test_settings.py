@@ -111,10 +111,6 @@ def settings_with_tab_stops(settings: Settings) -> Settings:
     return settings
 
 
-# def test_settings_repr(settings_with_tab_stops: Settings, snapshot) -> None:
-#     assert repr(settings_with_tab_stops) == snapshot
-
-
 def test_settings_str(settings_with_tab_stops: Settings, snapshot) -> None:
     assert str(settings_with_tab_stops) == snapshot
 
