@@ -70,3 +70,8 @@ testpaths = [ "tests" ]
 
 [tool.pyright]
 include = ["src", "tests"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "imagewriter.config.setting"
+]

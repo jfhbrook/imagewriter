@@ -8,6 +8,7 @@ from dependency_injector import containers, providers
 from imagewriter.base.character import Language
 from imagewriter.base.settings import Settings
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
+from imagewriter.config import Config
 from imagewriter.connection import Connection
 from imagewriter.debug import SerialStateObserver
 from imagewriter.render import DocumentRenderer, PandocRenderer, RichTextBuilder
@@ -17,8 +18,8 @@ from imagewriter.test import TestPage
 logger = structlog.get_logger()
 
 
-def provide_port() -> str:
-    return Serial.default_port()
+def provide_config() -> Config:
+    return Config()
 
 
 def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:
@@ -26,17 +27,11 @@ def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:
 
 
 def provide_settings(
-    dip_switches: DIPSwitches,
-    software_switches: SoftwareSwitches,
-    lf_when_line_full: bool,
-    perforation_skip: bool,
-    include_eighth_data_bit: bool,
+    dip_switches: DIPSwitches, software_switches: SoftwareSwitches, config: Config
 ) -> Settings:
     settings = Settings(dip_switches, software_switches)
 
-    settings.lf_when_line_full = lf_when_line_full
-    settings.perforation_skip = perforation_skip
-    settings.include_eighth_data_bit = include_eighth_data_bit
+    settings = Settings.replace(settings, **config.settings_dict())
 
     return settings
 
@@ -59,17 +54,17 @@ def provide_executor() -> Generator[Executor]:
 
 
 @contextmanager
-def provide_serial(port: str, dip_switches: DIPSwitches) -> Generator[Serial]:
+def provide_serial(config: Config, dip_switches: DIPSwitches) -> Generator[Serial]:
     with Serial(
-        port=port, baudrate=dip_switches.baud_rate, protocol=dip_switches.protocol
+        port=config.port,
+        baudrate=dip_switches.baud_rate,
+        protocol=dip_switches.protocol,
     ) as serial:
         yield serial
 
 
 @contextmanager
-def provide_connection(
-    serial: Serial, executor: Executor, settings: Settings
-) -> Generator[Connection]:
+def provide_connection(serial: Serial, executor: Executor) -> Generator[Connection]:
     connection = Connection(serial=serial, executor=executor)
 
     # TODO: await connection.write(apply_settings(settings))
@@ -97,7 +92,7 @@ class Container(containers.DeclarativeContainer):
         test_page: A class for rendering test pages
     """
 
-    port = providers.Callable(provide_port)
+    config = providers.Factory(provide_config)
 
     dip_switches = providers.Object(DIPSwitches.defaults())
 
@@ -109,9 +104,7 @@ class Container(containers.DeclarativeContainer):
         provide_settings,
         dip_switches=dip_switches,
         software_switches=software_switches,
-        lf_when_line_full=True,
-        perforation_skip=True,
-        include_eighth_data_bit=True,
+        config=config,
     )
 
     # Individual configuration from settings
@@ -121,10 +114,12 @@ class Container(containers.DeclarativeContainer):
     # Persistent connection stuff
     executor = providers.Resource(provide_executor)
 
-    serial = providers.Resource(provide_serial, port=port, dip_switches=dip_switches)
+    serial = providers.Resource(
+        provide_serial, config=config, dip_switches=dip_switches
+    )
     observer = providers.Factory(SerialStateObserver, serial=serial, executor=executor)
     connection = providers.Resource(
-        provide_connection, serial=serial, executor=executor, settings=settings
+        provide_connection, serial=serial, executor=executor
     )
 
     # Rendering
