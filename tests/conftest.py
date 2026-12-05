@@ -17,6 +17,7 @@ from imagewriter.base.switch import (
     SoftwareSwitches,
 )
 from imagewriter.base.units import Inch
+from imagewriter.config import Config
 from imagewriter.connection import Connection
 from imagewriter.container import Container
 from imagewriter.encoding import (
@@ -56,6 +57,11 @@ def encoded_text() -> Callable[[str | bytes], list[Command]]:
 @pytest.fixture
 def port() -> str:
     return "/dev/ttyUSB0"
+
+
+@pytest.fixture
+def config(port: str) -> Config:
+    return Config(port=port)
 
 
 class MockSerial(Serial):
@@ -120,10 +126,13 @@ class MockSerial(Serial):
 
 
 @pytest.fixture
-def container(port) -> Generator[Container]:
+def container(config: Config) -> Generator[Container]:
     container = Container()
 
-    with container.port.override(port), container.serial.override(MockSerial(port)):
+    with (
+        container.config.override(config),
+        container.serial.override(MockSerial(config.port)),
+    ):
         yield container
 
 

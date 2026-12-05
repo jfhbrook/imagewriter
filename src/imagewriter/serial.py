@@ -26,7 +26,6 @@ from typing import Literal, Self
 
 import serial
 import structlog
-from serial.tools.list_ports import comports
 
 logger = structlog.get_logger()
 
@@ -136,10 +135,6 @@ class Serial(serial.Serial):
     def close(self: Self) -> None:
         logger.debug("Closing serial connection", port=self.port)
         return super().close()
-
-    @classmethod
-    def default_port(cls: type[Self]) -> str:
-        return comports()[-1].device
 
     @property
     def protocol(self: Self) -> SerialProtocol:
