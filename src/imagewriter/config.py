@@ -1,6 +1,9 @@
 from dataclasses import Field, dataclass, field, fields
+from pathlib import Path
 from typing import Any, Self
 
+import appdirs
+import yaml
 from serial.tools.list_ports import comports
 
 from imagewriter.base.character import Language
@@ -10,6 +13,8 @@ from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitches
 from imagewriter.base.units import Distance
 
+APP_NAME = "imagewriter"
+
 
 def setting(**kwargs: Any) -> Any:
     return field(**kwargs, metadata={"is_setting": True})
@@ -17,6 +22,33 @@ def setting(**kwargs: Any) -> Any:
 
 def is_setting(field: Field) -> bool:
     return field.metadata.get("is_setting", False)
+
+
+CONFIG_FILE_DIRS = [Path(p) for p in appdirs.user_config_dir(APP_NAME)] + [
+    Path(f"/etc/{APP_NAME}")
+]
+
+
+CONFIG_FILE_PATHS = [
+    p for d in CONFIG_FILE_DIRS for p in [d / "config.yaml", d / "config.yml"]
+]
+
+
+class ConfigPathError(FileNotFoundError):
+    def __init__(self: Self) -> None:
+        paths = [str(p) for p in CONFIG_FILE_DIRS]
+        super().__init__(f"config.yaml not found in: {', '.join(paths)}")
+
+
+def config_data() -> dict[str, Any]:
+    for path in CONFIG_FILE_PATHS:
+        try:
+            with open(str(path), "r") as f:
+                return yaml.load(f, Loader=yaml.Loader)
+        except FileNotFoundError:
+            continue
+
+    raise ConfigPathError()
 
 
 def default_port() -> str:
