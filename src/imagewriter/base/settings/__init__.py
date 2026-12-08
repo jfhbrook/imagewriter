@@ -5,7 +5,7 @@ from imagewriter.base.motion import LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
-from imagewriter.base.settings.format import format_settings
+from imagewriter.base.settings.format import SettingsFormatter
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
 from imagewriter.base.units import Distance, Inch, Length, Pica, Point
 
@@ -27,19 +27,19 @@ class Settings:
     configured through software switches.
 
     Attributes:
-        software_switches (SoftwareSwitches): The underlying software switches.
-        left_margin (Distance): The configured size of the left margin.
-        page_length (Distance): The configured length of a page (11 or 12 inches).
-        pitch (Pitch): The configured pitch.
-        tab_stops (list[Length]): The configured tab stops.
-        distance_between_lines (Distance): The distance between lines.
-        cr_insertion (bool): Whether or not to insert carriage returns when
-            encountering a line feed.
-        paper_out_sensor (bool): Whether or not the printer enters select mode when
-            paper runs out.
-        quality (Quality): The configured print quality.
-        emoji_codes (bool): Whether or not character encoding respects Slack style
-            emoji codes.
+        software_switches: The underlying software switches.
+        left_margin: The configured size of the left margin.
+        page_length: The configured length of a page (11 or 12 inches).
+        pitch: The configured pitch.
+        tab_stops: The configured tab stops.
+        distance_between_lines: The distance between lines.
+        cr_insertion: Whether or not to insert carriage returns when encountering a
+            line feed.
+        paper_out_sensor: Whether or not the printer enters select mode when paper runs
+            out.
+        quality: The configured print quality.
+        emoji_codes: Whether or not character encoding respects Slack style emoji
+            codes.
     """
 
     def __init__(
@@ -97,6 +97,10 @@ class Settings:
 
     @property
     def slashed_zero(self: Self) -> bool:
+        """
+        Whether or not zeros have a slash.
+        """
+
         return self.software_switches.slashed_zero
 
     @slashed_zero.setter
@@ -105,6 +109,10 @@ class Settings:
 
     @property
     def lf_when_line_full(self: Self) -> bool:
+        """
+        Automatically insert line feeds when lines are full.
+        """
+
         return self.software_switches.lf_when_line_full
 
     @lf_when_line_full.setter
@@ -113,6 +121,10 @@ class Settings:
 
     @property
     def auto_lf_after_cr(self: Self) -> bool:
+        """
+        Automatically insert a line feed after a carriage return.
+        """
+
         return self.software_switches.auto_lf_after_cr
 
     @auto_lf_after_cr.setter
@@ -121,6 +133,10 @@ class Settings:
 
     @property
     def perforation_skip(self: Self) -> bool:
+        """
+        Whether or not to skip perforations on tractor feed paper.
+        """
+
         return not self.software_switches.perforation_skip_disabled
 
     @perforation_skip.setter
@@ -129,6 +145,10 @@ class Settings:
 
     @property
     def print_commands(self: Self) -> PrintCommands:
+        """
+        Which commands trigger printing.
+        """
+
         return self.software_switches.print_commands
 
     @print_commands.setter
@@ -168,8 +188,10 @@ class Settings:
     @property
     def lines_per_inch(self: Self) -> LinesPerInch:
         """
-        The amount of lines per inch. Note that this is inversely proportional to the
-        configured distance between lines.
+        The amount of lines per inch.
+
+        Note that this is inversely proportional to the configured distance between
+        lines.
         """
 
         value = 72 // self.distance_between_lines.points
@@ -183,7 +205,10 @@ class Settings:
             self.distance_between_lines = Point(9)
 
     def __str__(self: Self) -> str:
-        return format_settings(self)
+        return SettingsFormatter.string(self)
+
+    def format(self: Self) -> str:
+        return SettingsFormatter.table(self)
 
     @classmethod
     def replace(cls: type[Self], self: Self, **changes: Any) -> Self:

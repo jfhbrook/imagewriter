@@ -4,6 +4,7 @@ from typing import Any, Self, cast
 from unittest.mock import Mock
 
 import pytest
+import structlog
 
 from imagewriter.base.character import Language
 from imagewriter.base.pitch import Pitch
@@ -16,6 +17,7 @@ from imagewriter.base.switch import (
     SoftwareSwitches,
 )
 from imagewriter.base.units import Inch
+from imagewriter.config import Config
 from imagewriter.connection import Connection
 from imagewriter.container import Container
 from imagewriter.encoding import (
@@ -33,6 +35,14 @@ PANDOC_MARKDOWN: str = importlib.resources.read_text(
 )
 
 
+@pytest.fixture(autouse=True, scope="session")
+def disable_structlog():
+    def drop(logger: Any, method_name: str, event_dict: Any) -> Any:
+        raise structlog.DropEvent
+
+    structlog.configure(processors=[drop], cache_logger_on_first_use=False)
+
+
 @pytest.fixture
 def encoded_text() -> Callable[[str | bytes], list[Command]]:
     def encoded_text(text: str | bytes) -> list[Command]:
@@ -47,6 +57,11 @@ def encoded_text() -> Callable[[str | bytes], list[Command]]:
 @pytest.fixture
 def port() -> str:
     return "/dev/ttyUSB0"
+
+
+@pytest.fixture
+def config(port: str) -> Config:
+    return Config(port=port)
 
 
 class MockSerial(Serial):
@@ -111,10 +126,13 @@ class MockSerial(Serial):
 
 
 @pytest.fixture
-def container(port) -> Generator[Container]:
+def container(config: Config) -> Generator[Container]:
     container = Container()
 
-    with container.port.override(port), container.serial.override(MockSerial(port)):
+    with (
+        container.config.override(config),
+        container.serial.override(MockSerial(config.port)),
+    ):
         yield container
 
 
