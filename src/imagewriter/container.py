@@ -19,7 +19,7 @@ logger = structlog.get_logger()
 
 
 def provide_config() -> Config:
-    return Config()
+    return Config.load()
 
 
 def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:
