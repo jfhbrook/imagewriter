@@ -12,7 +12,10 @@ from imagewriter.base.character import Language
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
-from imagewriter.base.switch import DIPSwitches
+from imagewriter.base.switch import (
+    DIPSwitch,
+    DIPSwitches,
+)
 from imagewriter.base.units import Distance
 
 logger = structlog.get_logger()
@@ -49,15 +52,13 @@ class ConfigPathError(FileNotFoundError):
     """
 
     def __init__(self: Self) -> None:
-        print(CONFIG_FILE_DIRS)
         paths = [str(p) for p in CONFIG_FILE_DIRS]
-        print(paths)
         message = f"config.yaml not found in: {', '.join(paths)}"
 
         super().__init__(message)
 
 
-def yaml_config() -> dict[str, Any]:
+def yaml_config() -> dict[str, Any] | None:
     """
     Get the configuration file as raw loaded YAML.
     """
@@ -79,6 +80,19 @@ def default_port() -> str:
     return comports()[-1].device
 
 
+class DIPSwitchMapper:
+    @classmethod
+    def from_(cls: type[Self], dip_switches: list[str] | None) -> DIPSwitches:
+        if dip_switches is None:
+            return DIPSwitches.defaults()
+
+        return DIPSwitches({DIPSwitch(key) for key in dip_switches})
+
+    @classmethod
+    def to(cls: type[Self], dip_switches: DIPSwitches) -> list[str]:
+        return [switch.value for switch in dip_switches.switches]
+
+
 @dataclass
 class Config:
     """
@@ -86,8 +100,7 @@ class Config:
     """
 
     port: str = field(default_factory=default_port)
-    dip_switches: DIPSwitches | None = None
-
+    dip_switches: DIPSwitches = field(default_factory=DIPSwitches.defaults)
     left_margin: Distance | None = setting(default=None)
     page_length: Distance | None = setting(default=None)
     pitch: Pitch | None = setting(default=None)
@@ -109,6 +122,10 @@ class Config:
 
     @classmethod
     def load(cls: type[Self]) -> Self:
+        """
+        Load the config from a YAML file if present, otherwise return defaults.
+        """
+
         try:
             config = yaml_config()
             return cls._from_yaml(config)
@@ -117,12 +134,48 @@ class Config:
         return cls()
 
     @classmethod
-    def _from_yaml(cls: type[Self], config: dict[str, Any]) -> Self:
-        return cls(**config)
+    def _from_yaml(cls: type[Self], config: dict[str, Any] | None) -> Self:
+        config = config if config is not None else {}
 
-    def settings_dict(self: Self) -> dict[str, Any]:
+        kwargs = dict(config)
+        dip_switches = config.get("dip_switches")
+
+        kwargs["dip_switches"] = DIPSwitchMapper.from_(dip_switches)
+
+        return cls(**kwargs)
+
+    @property
+    def _yaml(self: Self) -> dict[str, Any]:
+        config = asdict(self)
+
+        for key in dict(config):
+            if config[key] is None:
+                config.pop(key)
+
+        dip_switches = config.pop("dip_switches")
+
+        config["dip_switches"] = DIPSwitchMapper.to(dip_switches)
+
+        return config
+
+    def write(self: Self, path: Path = CONFIG_FILE_PATHS[0]) -> None:
         """
-        Get settings as a dictionary
+        Write the config file.
+        """
+
+        os.makedirs(str(path.parent), exist_ok=True)
+
+        write_path = path.parent / ".config.yaml"
+
+        with open(str(write_path), "w") as f:
+            f.write(yaml.dump(self._yaml, Dumper=yaml.Dumper))
+
+        write_path.replace(path)
+
+    @property
+    def settings(self: Self) -> dict[str, Any]:
+        """
+        Settings as a dictionary.
         """
 
         return {
@@ -130,12 +183,3 @@ class Config:
             for field in fields(self)
             if is_setting(field) and getattr(self, field.name) is not None
         }
-
-    def write(self: Self, path: Path = CONFIG_FILE_PATHS[0]) -> None:
-        """
-        Write the config file.
-        """
-        os.makedirs(str(path.parent), exist_ok=True)
-
-        with open(str(path), "w") as f:
-            f.write(yaml.dump(asdict(self), Dumper=yaml.Dumper))

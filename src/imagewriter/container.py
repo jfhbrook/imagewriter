@@ -22,16 +22,20 @@ def provide_config() -> Config:
     return Config.load()
 
 
+def provide_dip_switches(config: Config) -> DIPSwitches:
+    return config.dip_switches
+
+
 def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:
     return SoftwareSwitches.defaults(dip_switches)
 
 
 def provide_settings(
-    dip_switches: DIPSwitches, software_switches: SoftwareSwitches, config: Config
+    config: Config, dip_switches: DIPSwitches, software_switches: SoftwareSwitches
 ) -> Settings:
     settings = Settings(dip_switches, software_switches)
 
-    settings = Settings.replace(settings, **config.settings_dict())
+    settings = Settings.replace(settings, **config.settings)
 
     return settings
 
@@ -94,7 +98,7 @@ class Container(containers.DeclarativeContainer):
 
     config = providers.Factory(provide_config)
 
-    dip_switches = providers.Object(DIPSwitches.defaults())
+    dip_switches = providers.Callable(provide_dip_switches, config=config)
 
     software_switches = providers.Callable(
         provide_software_switches, dip_switches=dip_switches
