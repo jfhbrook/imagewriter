@@ -1,4 +1,5 @@
 import os
+from collections.abc import Mapping
 from dataclasses import Field, asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Self
@@ -45,32 +46,37 @@ CONFIG_FILE_PATHS = [
     p for d in CONFIG_FILE_DIRS for p in [d / "config.yaml", d / "config.yml"]
 ]
 
+DEFAULT_CONFIG_FILE_PATH = CONFIG_FILE_PATHS[0]
 
-class ConfigPathError(FileNotFoundError):
+
+def _log_not_found() -> None:
+    paths = [str(p) for p in CONFIG_FILE_DIRS]
+    message = f"config.yaml not found in: {', '.join(paths)}"
+
+    logger.debug(message, paths=CONFIG_FILE_PATHS)
+
+
+def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
     """
-    A configuration file was not found.
-    """
-
-    def __init__(self: Self) -> None:
-        paths = [str(p) for p in CONFIG_FILE_DIRS]
-        message = f"config.yaml not found in: {', '.join(paths)}"
-
-        super().__init__(message)
-
-
-def yaml_config() -> dict[str, Any] | None:
-    """
-    Get the configuration file as raw loaded YAML.
+    Find a config file path.
     """
 
-    for path in CONFIG_FILE_PATHS:
+    paths = (
+        [Path(env["IMAGEWRITER_CONFIG"])]
+        if "IMAGEWRITER_CONFIG" in env
+        else CONFIG_FILE_PATHS
+    )
+
+    for path in paths:
         try:
-            with open(str(path), "r") as f:
-                return yaml.load(f, Loader=yaml.Loader)
+            with open(str(path), "r"):
+                return path
         except FileNotFoundError:
             continue
 
-    raise ConfigPathError()
+    _log_not_found()
+
+    return DEFAULT_CONFIG_FILE_PATH
 
 
 def default_port() -> str:
@@ -121,16 +127,17 @@ class Config:
     include_eighth_data_bit: bool | None = setting(default=True)
 
     @classmethod
-    def load(cls: type[Self]) -> Self:
+    def load(cls: type[Self], path: Path) -> Self:
         """
         Load the config from a YAML file if present, otherwise return defaults.
         """
 
         try:
-            config = yaml_config()
+            with open(str(path), "r") as f:
+                config = yaml.load(f, Loader=yaml.Loader)
             return cls._from_yaml(config)
-        except ConfigPathError as exc:
-            logger.warning(exc, paths=CONFIG_FILE_PATHS)
+        except FileNotFoundError as exc:
+            logger.debug(exc, path=path)
         return cls()
 
     @classmethod
@@ -158,7 +165,7 @@ class Config:
 
         return config
 
-    def write(self: Self, path: Path = CONFIG_FILE_PATHS[0]) -> None:
+    def write(self: Self, path: Path = DEFAULT_CONFIG_FILE_PATH) -> None:
         """
         Write the config file.
         """
