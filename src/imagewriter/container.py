@@ -1,6 +1,8 @@
+import os
 from collections.abc import Generator
 from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import contextmanager
+from pathlib import Path
 
 import structlog
 from dependency_injector import containers, providers
@@ -8,7 +10,10 @@ from dependency_injector import containers, providers
 from imagewriter.base.character import Language
 from imagewriter.base.settings import Settings
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
-from imagewriter.config import Config
+from imagewriter.config import (
+    Config,
+    find_config_path,
+)
 from imagewriter.connection import Connection
 from imagewriter.debug import SerialStateObserver
 from imagewriter.render import DocumentRenderer, PandocRenderer, RichTextBuilder
@@ -18,8 +23,8 @@ from imagewriter.test import TestPage
 logger = structlog.get_logger()
 
 
-def provide_config() -> Config:
-    return Config.load()
+def provide_config(config_path: Path) -> Config:
+    return Config.load(config_path)
 
 
 def provide_dip_switches(config: Config) -> DIPSwitches:
@@ -96,7 +101,11 @@ class Container(containers.DeclarativeContainer):
         test_page: A class for rendering test pages
     """
 
-    config = providers.Factory(provide_config)
+    env = providers.Object(os.environ)
+
+    config_path = providers.Factory(find_config_path, env=env)
+
+    config = providers.Factory(provide_config, config_path)
 
     dip_switches = providers.Callable(provide_dip_switches, config=config)
 
