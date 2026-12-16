@@ -167,7 +167,12 @@ class DIPSwitches:
         return cls({DIPSwitch.PITCH_1, DIPSwitch.BAUD_RATE_1, DIPSwitch.BAUD_RATE_2})
 
     def __repr__(self: Self) -> str:
-        return f"DIPSwitches(switches={self.switches})"
+        switches = [repr(switch) for switch in self.switches]
+        switches.sort()
+
+        fmt = ", ".join(switches)
+
+        return f"DIPSwitches(switches={{{fmt}}})"
 
     def __str__(self: Self) -> str:
         switches = format_switches(DIPSwitch, self)

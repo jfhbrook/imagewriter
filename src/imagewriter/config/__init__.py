@@ -1,0 +1,223 @@
+import os
+from collections.abc import Mapping
+from dataclasses import Field, asdict, dataclass, field, fields
+from pathlib import Path
+from typing import Any, Self
+
+import yaml
+from serial.tools.list_ports import comports
+from typeguard import TypeCheckError, check_type
+
+from imagewriter.base.character import Language
+from imagewriter.base.pitch import Pitch
+from imagewriter.base.print import PrintCommands
+from imagewriter.base.quality import Quality
+from imagewriter.base.switch import (
+    DIPSwitches,
+)
+from imagewriter.base.units import Distance
+from imagewriter.config.error import ConfigValueError, ErrorInfo
+from imagewriter.config.field_ import F
+from imagewriter.config.log import log_extra_fields, log_file_not_found, logger
+from imagewriter.config.map import (
+    DIPSwitchMapper,
+    DistanceMapper,
+    PitchMapper,
+    QualityMapper,
+    TabStopsMapper,
+)
+from imagewriter.config.path import CONFIG_FILE_PATHS, DEFAULT_CONFIG_FILE_PATH
+
+
+def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
+    """
+    Find a config file path.
+    """
+
+    paths = (
+        [Path(env["IMAGEWRITER_CONFIG"])]
+        if "IMAGEWRITER_CONFIG" in env
+        else CONFIG_FILE_PATHS
+    )
+
+    for path in paths:
+        try:
+            with open(str(path), "r"):
+                return path
+        except FileNotFoundError:
+            continue
+
+    log_file_not_found()
+
+    return DEFAULT_CONFIG_FILE_PATH
+
+
+def default_port() -> str:
+    """
+    The default serial port.
+    """
+    return comports()[-1].device
+
+
+@dataclass
+class Config:
+    """
+    A configuration for the Imagewriter II.
+    """
+
+    port: str = field(default_factory=default_port)
+    dip_switches: DIPSwitches = field(
+        default_factory=DIPSwitches.defaults, metadata={"mapper": DIPSwitchMapper()}
+    )
+    left_margin: Distance | None = field(
+        default=None, metadata={"setting": True, "mapper": DistanceMapper()}
+    )
+    page_length: Distance | None = field(
+        default=None, metadata={"setting": True, "mapper": DistanceMapper()}
+    )
+    pitch: Pitch | None = field(
+        default=None, metadata={"setting": True, "mapper": PitchMapper()}
+    )
+    tab_stops: list[Distance] | None = field(
+        default=None, metadata={"setting": True, "mapper": TabStopsMapper()}
+    )
+    distance_between_lines: Distance | None = field(
+        default=None, metadata={"setting": True}
+    )
+    # lines_per_inch: LinesPerInch | None,
+    cr_insertion: bool | None = field(default=None, metadata={"setting": True})
+    paper_out_sensor: bool | None = field(default=None, metadata={"setting": True})
+    quality: Quality | None = field(
+        default=None, metadata={"setting": True, "mapper": QualityMapper()}
+    )
+    emoji_codes: bool | None = field(default=None, metadata={"setting": True})
+    language: Language | None = field(default=None, metadata={"setting": True})
+    slashed_zero: bool | None = field(default=None, metadata={"setting": True})
+    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
+    auto_lf_after_cr: bool | None = field(default=None, metadata={"setting": True})
+    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
+    print_commands: PrintCommands | None = field(
+        default=None, metadata={"setting": True}
+    )
+    software_select_response: bool | None = field(
+        default=None, metadata={"setting": True}
+    )
+    include_eighth_data_bit: bool | None = field(
+        default=True, metadata={"setting": True}
+    )
+
+    @classmethod
+    def load(cls: type[Self], path: Path) -> Self:
+        """
+        Load the config from a YAML file if present, otherwise return defaults.
+        """
+
+        try:
+            with open(str(path), "r") as f:
+                config = yaml.load(f, Loader=yaml.Loader)
+            return cls._from_yaml(config)
+        except FileNotFoundError as exc:
+            logger.debug(exc, path=path)
+        return cls()
+
+    @classmethod
+    def _from_yaml(cls: type[Self], config: dict[str, Any] | None) -> Self:
+        config = config if config is not None else {}
+
+        cls._validate(config)
+
+        kwargs = dict(config)
+
+        for f in fields(cls):
+            if F(f).is_mapped:
+                value = config.get(f.name)
+
+                kwargs[f.name] = F(f).mapper.from_(value)
+
+        return cls(**kwargs)
+
+    @classmethod
+    def _validate(cls: type[Self], config: dict[str, Any]) -> None:
+        extra = dict(config)
+
+        errors: list[ErrorInfo] = []
+
+        for f in fields(cls):
+            cls._validate_field(extra, f, errors)
+
+        log_extra_fields(extra)
+
+        if not errors:
+            return
+
+        raise ConfigValueError(errors)
+
+    @classmethod
+    def _validate_field(
+        cls: type[Self],
+        missing: dict[str, Any],
+        field: Field,
+        errors: list[tuple[str, Exception]],
+    ) -> None:
+        if field.name in missing:
+            try:
+                f = F(field)
+                value = missing.pop(field.name)
+
+                if f.is_mapped:
+                    f.mapper.validate(value)
+                else:
+                    cls._validate_type(value, field)
+
+            except ValueError as exc:
+                errors.append((field.name, exc))
+
+    @classmethod
+    def _validate_type(cls: type[Self], value: Any, field: Field) -> None:
+        try:
+            check_type(value, field.type)
+        except TypeCheckError as exc:
+            raise ValueError(str(exc))
+
+    @property
+    def _yaml(self: Self) -> dict[str, Any]:
+        config = asdict(self)
+
+        mappers = {
+            field.name: F(field).mapper for field in fields(self) if F(field).is_mapped
+        }
+
+        for key in dict(config):
+            if config[key] is None:
+                config.pop(key)
+            elif key in mappers:
+                value = config.pop(key)
+                config[key] = mappers[key].to(value)
+
+        return config
+
+    def write(self: Self, path: Path = DEFAULT_CONFIG_FILE_PATH) -> None:
+        """
+        Write the config file.
+        """
+
+        os.makedirs(str(path.parent), exist_ok=True)
+
+        write_path = path.parent / ".config.yaml"
+
+        with open(str(write_path), "w") as f:
+            f.write(yaml.dump(self._yaml, Dumper=yaml.Dumper))
+
+        write_path.replace(path)
+
+    @property
+    def settings(self: Self) -> dict[str, Any]:
+        """
+        Settings as a dictionary.
+        """
+
+        return {
+            field.name: getattr(self, field.name)
+            for field in fields(self)
+            if F(field).is_setting and getattr(self, field.name) is not None
+        }

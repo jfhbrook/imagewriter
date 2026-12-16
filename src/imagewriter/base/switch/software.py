@@ -317,7 +317,12 @@ class SoftwareSwitches:
         self.switches |= other.switches
 
     def __repr__(self: Self) -> str:
-        return f"SoftwareSwitches(switches={self.switches})"
+        switches = [repr(switch) for switch in self.switches]
+        switches.sort()
+
+        fmt = ", ".join(switches)
+
+        return f"SoftwareSwitches(switches={{{fmt}}})"
 
     def __str__(self: Self) -> str:
         switches = format_switches(SoftwareSwitch, self)

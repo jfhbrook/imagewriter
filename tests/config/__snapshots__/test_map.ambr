@@ -1,0 +1,19 @@
+# serializer version: 1
+# name: test_dip_switch_mapper
+  'Unexpected dip switches: pony'
+# ---
+# name: test_distance_mapper
+  'Invalid distance pony'
+# ---
+# name: test_pitch_mapper
+  'Unexpected value: pony'
+# ---
+# name: test_quality_mapper
+  'Unexpected value: pony'
+# ---
+# name: test_tab_stops_mapper
+  'Invalid distance pony'
+# ---
+# name: test_tab_stops_mapper.1
+  'Tab stops must be a list'
+# ---

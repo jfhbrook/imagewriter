@@ -1,0 +1,9 @@
+dip_switches:
+- 2-2
+- 1-6
+- 2-1
+include_eighth_data_bit: true
+lf_when_line_full: true
+perforation_skip: true
+quality: bad
+port: /dev/ttyS0

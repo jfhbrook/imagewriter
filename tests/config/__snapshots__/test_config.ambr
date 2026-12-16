@@ -1,0 +1,79 @@
+# serializer version: 1
+# name: test_incorrect_types_config
+  ConfigValueError([('quality', ValueError('Unexpected value: bad'))])
+# ---
+# name: test_malformed_dip_switches_config
+  "[('dip_switches', ValueError('Unexpected dip switches: pony'))]"
+# ---
+# name: test_no_dip_switches_config
+  TestConfig(
+    auto_lf_after_cr=None,
+    cr_insertion=None,
+    dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
+    distance_between_lines=None,
+    emoji_codes=None,
+    include_eighth_data_bit=True,
+    language=None,
+    left_margin=None,
+    lf_when_line_full=True,
+    page_length=None,
+    paper_out_sensor=None,
+    perforation_skip=True,
+    pitch=None,
+    port='/dev/ttyS0',
+    print_commands=None,
+    quality=None,
+    slashed_zero=None,
+    software_select_response=None,
+    tab_stops=None,
+  )
+# ---
+# name: test_no_dip_switches_config.1
+  '''
+  dip_switches:
+  - 1-6
+  - 2-1
+  - 2-2
+  include_eighth_data_bit: true
+  lf_when_line_full: true
+  perforation_skip: true
+  port: /dev/ttyS0
+  
+  '''
+# ---
+# name: test_well_formed_config
+  TestConfig(
+    auto_lf_after_cr=None,
+    cr_insertion=None,
+    dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
+    distance_between_lines=None,
+    emoji_codes=None,
+    include_eighth_data_bit=True,
+    language=None,
+    left_margin=None,
+    lf_when_line_full=True,
+    page_length=None,
+    paper_out_sensor=None,
+    perforation_skip=True,
+    pitch=None,
+    port='/dev/ttyS0',
+    print_commands=None,
+    quality=None,
+    slashed_zero=None,
+    software_select_response=None,
+    tab_stops=None,
+  )
+# ---
+# name: test_well_formed_config.1
+  '''
+  dip_switches:
+  - 1-6
+  - 2-1
+  - 2-2
+  include_eighth_data_bit: true
+  lf_when_line_full: true
+  perforation_skip: true
+  port: /dev/ttyS0
+  
+  '''
+# ---
