@@ -1,6 +1,12 @@
 """
 Various distance/length units supported by the ImageWriter II, and conversions
 between them.
+
+Attributes:
+    VERTICAL_RESOLUTION: The vertical resolution of the ImageWriter II (1/144 in)
+    Length: A `Distance` or an `int`. For commands that take a Length, integer values
+        are passed directly, while `Distance` values are converted to the appropriate
+        integer value.
 """
 
 from abc import ABC, abstractmethod
@@ -74,7 +80,7 @@ class Distance(ABC):
 
     def horizontal_dpi(self: Self, pitch: Pitch) -> int:
         """
-        The distance in horizontal dots per inch, as in graphics mode.
+        The distance in horizontal dots per inch, as in graphics mode, depending on pitch.
         """
 
         return int(self.inches * pitch.horizontal_resolution)
@@ -96,6 +102,12 @@ class Distance(ABC):
 
     def into(self: Self, cls: type[D]) -> D:
         return cls.from_(self)
+
+    def __eq__(self: Self, other: object) -> bool:
+        if not isinstance(other, Distance):
+            raise ValueError("Can only compare to other Distances")  # noqa
+
+        return str(self.__class__.from_(other)) == str(self)
 
     def __mul__(self: Self, other: Any) -> Self:
         if isinstance(other, (int, float)):
@@ -119,7 +131,11 @@ class Distance(ABC):
         raise ValueError("Value must be an int or float")
 
     def __str__(self: Self) -> str:
-        return f"{self.value} {self.name}"
+        if int(self.value) == self.value:
+            return f"{int(self.value)} {self.name}"
+
+        value = f"{self.value:.3f}".rstrip("0")
+        return f"{value} {self.name}"
 
     def __repr__(self: Self) -> str:
         return f"{self.__class__.__name__}({self.value})"
@@ -236,9 +252,6 @@ class Pica(Distance):
     def from_(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.picas)
 
-
-# A length is represented either as a Distance, or as a raw int value. This allows for
-# passing either structured Distances or raw length values to encoding functions.
 
 Length = Distance | int
 

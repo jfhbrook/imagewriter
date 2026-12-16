@@ -1,9 +1,12 @@
+import pytest
+
 from imagewriter.base.character import Language
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings import Settings
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
+from imagewriter.base.units import Inch
 
 
 def test_default_settings(
@@ -98,3 +101,19 @@ def test_settings_apply(settings: Settings, anti_settings: Settings) -> None:
         "emoji_codes",
     ]:
         assert getattr(anti_settings, name) == getattr(settings, name)
+
+
+@pytest.fixture
+def settings_with_tab_stops(settings: Settings) -> Settings:
+    settings.tab_stops.append(1)
+    settings.tab_stops.append(Inch(2))
+
+    return settings
+
+
+def test_settings_str(settings_with_tab_stops: Settings, snapshot) -> None:
+    assert str(settings_with_tab_stops) == snapshot
+
+
+def test_settings_format(settings_with_tab_stops: Settings, snapshot) -> None:
+    assert settings_with_tab_stops.format() == snapshot

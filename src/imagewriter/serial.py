@@ -25,6 +25,9 @@ from enum import Enum
 from typing import Literal, Self
 
 import serial
+import structlog
+
+logger = structlog.get_logger()
 
 BaudRate = Literal[300, 1200, 2400, 9600]
 AVAILABLE_WHEN_CTS_LOW = 27
@@ -115,6 +118,24 @@ class Serial(serial.Serial):
 
         self._protocol: SerialProtocol = protocol
 
+        logger.debug(
+            "Serial connection established on %s at %d bps with %s",
+            port,
+            baudrate,
+            protocol.value,
+            port=port,
+            baud_rate=baudrate,
+            protocol=protocol,
+        )
+
+    def flush(self: Self) -> None:
+        logger.debug("Flushing serial connection")
+        return super().flush()
+
+    def close(self: Self) -> None:
+        logger.debug("Closing serial connection", port=self.port)
+        return super().close()
+
     @property
     def protocol(self: Self) -> SerialProtocol:
         """
@@ -161,14 +182,22 @@ class Serial(serial.Serial):
         else:
             self.rtscts = enabled
 
+        logger.debug(
+            "Set serial protocol to %s", self.protocol.value, protocol=self.protocol
+        )
+
     @contextmanager
     def interrupt_mode(self: Self) -> Generator[None]:
         """
         Enter interrupt mode, where flow control is disabled.
         """
 
+        logger.debug("Entering interrupt mode")
+
         self.flow_control = False
 
         yield
 
         self.flow_control = True
+
+        logger.debug("Exited interrupt mode")

@@ -1,7 +1,7 @@
 from typing import Self
 
 from imagewriter.base.pitch import Pitch
-from imagewriter.base.units import Distance, Length, length_to_int
+from imagewriter.base.units import Length, length_to_int
 from imagewriter.encoding.base import (
     Bytes,
     Command,
@@ -114,10 +114,7 @@ class SetUnidirectionalPrinting(Esc):
 
 
 def _print_head_position(position: Length, pitch: Pitch) -> int:
-    def get(position: Distance) -> int:
-        return position.horizontal_dpi(pitch)
-
-    return min(length_to_int(position, get), pitch.width)
+    return min(length_to_int(position, lambda d: d.horizontal_dpi(pitch)), pitch.width)
 
 
 class PlaceExactPrintHeadPosition(Command):

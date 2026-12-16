@@ -1,22 +1,34 @@
+import os
 from collections.abc import Generator
 from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import contextmanager
+from pathlib import Path
 
+import structlog
 from dependency_injector import containers, providers
-from serial.tools.list_ports import comports
 
 from imagewriter.base.character import Language
 from imagewriter.base.settings import Settings
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
+from imagewriter.config import (
+    Config,
+    find_config_path,
+)
 from imagewriter.connection import Connection
 from imagewriter.debug import SerialStateObserver
 from imagewriter.render import DocumentRenderer, PandocRenderer, RichTextBuilder
 from imagewriter.serial import Serial
 from imagewriter.test import TestPage
 
+logger = structlog.get_logger()
 
-def provide_port() -> str:
-    return comports()[-1].device
+
+def provide_config(config_path: Path) -> Config:
+    return Config.load(config_path)
+
+
+def provide_dip_switches(config: Config) -> DIPSwitches:
+    return config.dip_switches
 
 
 def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:
@@ -24,17 +36,11 @@ def provide_software_switches(dip_switches: DIPSwitches) -> SoftwareSwitches:
 
 
 def provide_settings(
-    dip_switches: DIPSwitches,
-    software_switches: SoftwareSwitches,
-    lf_when_line_full: bool,
-    perforation_skip: bool,
-    include_eighth_data_bit: bool,
+    config: Config, dip_switches: DIPSwitches, software_switches: SoftwareSwitches
 ) -> Settings:
     settings = Settings(dip_switches, software_switches)
 
-    settings.lf_when_line_full = lf_when_line_full
-    settings.perforation_skip = perforation_skip
-    settings.include_eighth_data_bit = include_eighth_data_bit
+    settings = Settings.replace(settings, **config.settings)
 
     return settings
 
@@ -57,17 +63,17 @@ def provide_executor() -> Generator[Executor]:
 
 
 @contextmanager
-def provide_serial(port: str, dip_switches: DIPSwitches) -> Generator[Serial]:
+def provide_serial(config: Config, dip_switches: DIPSwitches) -> Generator[Serial]:
     with Serial(
-        port=port, baudrate=dip_switches.baud_rate, protocol=dip_switches.protocol
+        port=config.port,
+        baudrate=dip_switches.baud_rate,
+        protocol=dip_switches.protocol,
     ) as serial:
         yield serial
 
 
 @contextmanager
-def provide_connection(
-    serial: Serial, executor: Executor, settings: Settings
-) -> Generator[Connection]:
+def provide_connection(serial: Serial, executor: Executor) -> Generator[Connection]:
     connection = Connection(serial=serial, executor=executor)
 
     # TODO: await connection.write(apply_settings(settings))
@@ -95,9 +101,13 @@ class Container(containers.DeclarativeContainer):
         test_page: A class for rendering test pages
     """
 
-    port = providers.Callable(provide_port)
+    env = providers.Object(os.environ)
 
-    dip_switches = providers.Object(DIPSwitches.defaults())
+    config_path = providers.Factory(find_config_path, env=env)
+
+    config = providers.Factory(provide_config, config_path)
+
+    dip_switches = providers.Callable(provide_dip_switches, config=config)
 
     software_switches = providers.Callable(
         provide_software_switches, dip_switches=dip_switches
@@ -107,9 +117,7 @@ class Container(containers.DeclarativeContainer):
         provide_settings,
         dip_switches=dip_switches,
         software_switches=software_switches,
-        lf_when_line_full=True,
-        perforation_skip=True,
-        include_eighth_data_bit=True,
+        config=config,
     )
 
     # Individual configuration from settings
@@ -119,10 +127,12 @@ class Container(containers.DeclarativeContainer):
     # Persistent connection stuff
     executor = providers.Resource(provide_executor)
 
-    serial = providers.Resource(provide_serial, port=port, dip_switches=dip_switches)
+    serial = providers.Resource(
+        provide_serial, config=config, dip_switches=dip_switches
+    )
     observer = providers.Factory(SerialStateObserver, serial=serial, executor=executor)
     connection = providers.Resource(
-        provide_connection, serial=serial, executor=executor, settings=settings
+        provide_connection, serial=serial, executor=executor
     )
 
     # Rendering
