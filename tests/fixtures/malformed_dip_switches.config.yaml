@@ -1,0 +1,6 @@
+dip_switches:
+- pony
+include_eighth_data_bit: true
+lf_when_line_full: true
+perforation_skip: true
+port: /dev/ttyS0

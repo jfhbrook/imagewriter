@@ -1,7 +1,6 @@
 import importlib.resources
 from collections.abc import Callable, Generator
-from typing import Any, Self, cast
-from unittest.mock import Mock
+from typing import Any
 
 import pytest
 import structlog
@@ -27,12 +26,9 @@ from imagewriter.encoding import (
     Command,
     Print,
 )
-from imagewriter.serial import BaudRate, Serial, SerialProtocol
+from imagewriter.serial import Serial
 from imagewriter.test import TestPage as _TestPage
-
-PANDOC_MARKDOWN: str = importlib.resources.read_text(
-    __name__, "documents/test_pandoc.md"
-)
+from tests.helpers import ConfigFixture, MockSerial
 
 
 @pytest.fixture(autouse=True, scope="session")
@@ -64,65 +60,9 @@ def config(port: str) -> Config:
     return Config(port=port)
 
 
-class MockSerial(Serial):
-    def __init__(
-        self: Self,
-        port: str | None = None,
-        baudrate: BaudRate = 9600,
-        timeout: float | None = None,
-        protocol: SerialProtocol = SerialProtocol.HARDWARE_HANDSHAKE,
-        write_timeout: float | None = None,
-        inter_byte_timeout: float | None = None,
-        exclusive: bool | None = None,
-    ) -> None:
-        super().__init__(
-            port,
-            baudrate,
-            timeout,
-            protocol,
-            write_timeout,
-            inter_byte_timeout,
-            exclusive,
-        )
-
-        # Overrides for cts, rtscts, etc
-        self._cts: bool = True
-        self._rtscts: bool = protocol == SerialProtocol.HARDWARE_HANDSHAKE
-        self._xonxoff: bool = protocol == SerialProtocol.XONXOFF
-
-        # Mocked methods
-        cast(Any, self).write = Mock(name="Serial().write", return_value=1)
-        cast(Any, self).flush = Mock(name="Serial().flush", return_value=1)
-
-    @property
-    def cts(self: Self) -> bool:
-        return self._cts
-
-    @cts.setter
-    def cts(self: Self, cts: bool) -> None:
-        self._cts = cts
-
-    @property
-    def rtscts(self: Self) -> bool:
-        return self._rtscts
-
-    @rtscts.setter
-    def rtscts(self: Self, rtscts: bool) -> None:
-        self._rtscts = rtscts
-
-    @property
-    def xonxoff(self: Self) -> bool:
-        return self._xonxoff
-
-    @xonxoff.setter
-    def xonxoff(self: Self, xonxoff: bool) -> None:
-        self._xonxoff = xonxoff
-
-    def open(self: Self) -> None:
-        pass
-
-    def close(self: Self) -> None:
-        pass
+@pytest.fixture
+def config_fixture() -> ConfigFixture:
+    return ConfigFixture()
 
 
 @pytest.fixture
@@ -178,7 +118,7 @@ def anti_settings(dip_switches: DIPSwitches, settings: Settings) -> Settings:
         software_switches=SoftwareSwitches(
             set(SoftwareSwitch) - settings.software_switches.switches
         ),
-        left_margin=2 * settings.left_margin,
+        left_margin=Inch(2),
         page_length=Inch(11 if dip_switches.form_length == 12 else 12),
         pitch=Pitch.ELITE_PROPORTIONAL,
         tab_stops=[Inch(0.5), Inch(1.0), Inch(1.5)],
@@ -221,4 +161,4 @@ def test_page(container: Container) -> _TestPage:
 
 @pytest.fixture
 def pandoc_markdown() -> str:
-    return PANDOC_MARKDOWN
+    return importlib.resources.read_text(__name__, "fixtures/test_pandoc.md")

@@ -103,6 +103,12 @@ class Distance(ABC):
     def into(self: Self, cls: type[D]) -> D:
         return cls.from_(self)
 
+    def __eq__(self: Self, other: object) -> bool:
+        if not isinstance(other, Distance):
+            raise ValueError("Can only compare to other Distances")  # noqa
+
+        return str(self.__class__.from_(other)) == str(self)
+
     def __mul__(self: Self, other: Any) -> Self:
         if isinstance(other, (int, float)):
             return self.__class__(self.value * other)
@@ -127,7 +133,9 @@ class Distance(ABC):
     def __str__(self: Self) -> str:
         if int(self.value) == self.value:
             return f"{int(self.value)} {self.name}"
-        return f"{self.value:.3f} {self.name}"
+
+        value = f"{self.value:.3f}".rstrip("0")
+        return f"{value} {self.name}"
 
     def __repr__(self: Self) -> str:
         return f"{self.__class__.__name__}({self.value})"
