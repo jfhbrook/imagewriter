@@ -37,20 +37,18 @@ class Quality(Enum):
     NEAR_LETTER_QUALITY = "2"
 
     @classmethod
-    def from_str(cls: type[Self], name: str) -> Quality:
+    def from_label(cls: type[Self], name: str) -> Quality:
         return {
-            "draft": cls.DRAFT,
-            "correspondence": cls.CORRESPONDENCE,
-            "nlq": cls.NEAR_LETTER_QUALITY,
-            "near letter quality": cls.NEAR_LETTER_QUALITY,
-        }[name.lower()]
+            "Draft": cls.DRAFT,
+            "Correspondence": cls.CORRESPONDENCE,
+            "NLQ": cls.NEAR_LETTER_QUALITY,
+        }[name]
 
-    # TODO: Shadows enum's native name property
     @property
-    def name(self: Self) -> str:
+    def label(self: Self) -> str:
         return {
-            self.__class__.DRAFT: "draft",
-            self.__class__.CORRESPONDENCE: "correspondence",
+            self.__class__.DRAFT: "Draft",
+            self.__class__.CORRESPONDENCE: "Correspondence",
             self.__class__.NEAR_LETTER_QUALITY: "NLQ",
         }[self]
 

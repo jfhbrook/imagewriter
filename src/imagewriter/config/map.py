@@ -40,16 +40,16 @@ class QualityMapper(Mapper[str, Quality]):
     def from_(self: Self, value: str | None) -> Quality | None:
         if value is None:
             return None
-        return Quality.from_str(value)
+        return Quality.from_label(value)
 
     def to(self: Self, value: Quality) -> str:
-        return value.name
+        return value.label
 
     def validate(self: Self, value: str | None) -> None:
         if value is None:
             return
         try:
-            Quality.from_str(value)
+            Quality.from_label(value)
         except KeyError:
             raise ValueError(f"Unexpected value: {value}")
 

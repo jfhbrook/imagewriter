@@ -44,9 +44,9 @@
   pitch: Ultracondensed
   port: /dev/ttyS0
   print_commands:
-  - cr
-  - lf
-  - ff
+  - CR
+  - LF
+  - FF
   quality: NLQ
   software_select_response: true
   tab_stops:
