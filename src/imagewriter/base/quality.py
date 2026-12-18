@@ -16,16 +16,16 @@ class Quality(Enum):
     * correspondence
     * near letter quality (or NLQ)
 
-    The default quality is "draft". This may either be set with the print quality
+    The default quality is "Draft". This may either be set with the print quality
     button on the printer, or through software.
 
     Different qualities print at different speeds:
 
     | Name                      | Print Speed (CPS) |
     |---------------------------|-------------------|
-    | draft                     | 250               |
-    | correspondence            | 180               |
-    | near letter quality (NLQ) |  45               |
+    | Draft                     | 250               |
+    | Correspondence            | 180               |
+    | Near letter quality (NLQ) |  45               |
 
     Note that boldface, double-width, half-height, subscript, superscript
     and proportional printing will always print at the Correspondence quality
