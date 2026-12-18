@@ -32,7 +32,16 @@ from imagewriter.config.path import CONFIG_FILE_PATHS, DEFAULT_CONFIG_FILE_PATH
 
 def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
     """
-    Find a config file path.
+    Find a config file path with the following logic:
+
+    - If the `IMAGEWRITER_CONFIG` environment variable is defined,
+    use that path
+    - Check for `~/.config/imagewriter/config.{yaml|yml}`
+    - Check for `/etc/imagewriter/config.{yaml|yml}`
+    - Return `~/.config/imagewriter/config.yaml`
+
+    The returned path is not guaranteed to exist, as it may be used for saving a new
+    config file.
     """
 
     paths = (
@@ -56,7 +65,12 @@ def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
 def default_port() -> str:
     """
     The default serial port.
+
+    This typically corresponds to the most recently loaded serial device on the host.
+    This is often correct when the serial device is a USB device plugged into a laptop,
+    or if the device is the standard serial port on a PC.
     """
+
     return comports()[-1].device
 
 

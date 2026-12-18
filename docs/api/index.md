@@ -5,6 +5,7 @@ This section documents the API in the `imagewriter` Python module. This document
 ## The Basics
 
 * [imagewriter.base](./base.md) - base abstractions
+* [imagewriter.config](./config.md) - configuration file loading
 
 ## Connection Management
 
