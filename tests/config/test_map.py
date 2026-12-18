@@ -1,3 +1,6 @@
+from enum import Enum
+from typing import Any
+
 import pytest
 
 from imagewriter.base.character import Language
@@ -9,26 +12,42 @@ from imagewriter.base.units import Inch
 from imagewriter.config.map import (
     DIPSwitchMapper,
     DistanceMapper,
-    LanguageMapper,
-    PitchMapper,
+    EnumMapper,
     PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
 )
 
 
-def test_pitch_mapper(snapshot) -> None:
-    mapper = PitchMapper()
+@pytest.mark.parametrize(
+    "cls,cases,error_cases",
+    [
+        (
+            Pitch,
+            [
+                ("Extended", Pitch.EXTENDED),
+            ],
+            ["pony"],
+        ),
+        (Language, [("American", Language.AMERICAN)], ["pony"]),
+    ],
+)
+def test_enum_mapper(
+    cls: type[Enum], cases: list[tuple[Any, Any]], error_cases: list[Any], snapshot
+) -> None:
 
-    assert mapper.from_("Extended") == Pitch.EXTENDED
-    assert mapper.to(Pitch.EXTENDED) == "Extended"
+    mapper = EnumMapper(cls)
 
-    mapper.validate("Extended")
+    for from_, to in cases:
+        assert mapper.from_(from_) == to
+        assert mapper.to(to) == from_
+        mapper.validate(from_)
 
-    with pytest.raises(ValueError) as exc_info:
-        mapper.validate("pony")
+    for case in error_cases:
+        with pytest.raises(ValueError) as exc_info:
+            mapper.validate(case)
 
-    assert str(exc_info.value) == snapshot
+        assert str(exc_info) == snapshot
 
 
 def test_quality_mapper(snapshot) -> None:
@@ -40,20 +59,6 @@ def test_quality_mapper(snapshot) -> None:
     assert mapper.to(Quality.DRAFT) == "Draft"
 
     mapper.validate("Draft")
-
-    with pytest.raises(ValueError) as exc_info:
-        mapper.validate("pony")
-
-    assert str(exc_info.value) == snapshot
-
-
-def test_language_mapper(snapshot) -> None:
-    mapper = LanguageMapper()
-
-    assert mapper.from_("American") == Language.AMERICAN
-    assert mapper.to(Language.AMERICAN) == "American"
-
-    mapper.validate("American")
 
     with pytest.raises(ValueError) as exc_info:
         mapper.validate("pony")

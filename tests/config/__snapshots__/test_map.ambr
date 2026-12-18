@@ -5,11 +5,11 @@
 # name: test_distance_mapper
   'Invalid distance pony'
 # ---
-# name: test_language_mapper
-  'Unexpected value: pony'
+# name: test_enum_mapper[Language-cases1-error_cases1]
+  "<ExceptionInfo ValueError('Value must be one of: American, British, German, French, Swedish, Italian, Spanish, Danish') tblen=2>"
 # ---
-# name: test_pitch_mapper
-  'Unexpected value: pony'
+# name: test_enum_mapper[Pitch-cases0-error_cases0]
+  "<ExceptionInfo ValueError('Value must be one of: Extended, Pica, Elite, Semicondensed, Condensed, Ultracondensed, Pica (Proportional), Elite (Proportional)') tblen=2>"
 # ---
 # name: test_print_commands_mapper
   'Value must either be ["CR"] or ["CR", "LF", "FF"]'
@@ -21,7 +21,7 @@
   'Value must either be ["CR"] or ["CR", "LF", "FF"]'
 # ---
 # name: test_quality_mapper
-  'Unexpected value: pony'
+  'Must be one of: Draft, Correspondence, NLQ'
 # ---
 # name: test_tab_stops_mapper
   'Invalid distance pony'
