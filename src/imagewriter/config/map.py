@@ -10,14 +10,35 @@ from imagewriter.base.units import Centimeter, Distance, Inch, Millimeter, Pica,
 
 
 class Mapper[F, T](Protocol):
-    def from_(self: Self, value: F | None) -> T | None: ...
+    """
+    An interface to a mapping class.
+    """
 
-    def to(self: Self, value: T) -> F: ...
+    def from_(self: Self, value: F | None) -> T | None:
+        """
+        Map from a raw value to a concrete type.
+        """
+        ...
 
-    def validate(self: Self, value: F) -> None: ...
+    def to(self: Self, value: T) -> F:
+        """
+        Map from a concrete type to a raw value.
+        """
+        ...
+
+    def validate(self: Self, value: F) -> None:
+        """
+        Validate a raw value.
+        """
+        ...
 
 
 class EnumMapper[E: Enum](Mapper[str, E]):
+    """
+    A mapper between enum values and enum cases. This mapper may only be used for enums
+    where the value is human-readable.
+    """
+
     def __init__(self: Self, cls: type[E]) -> None:
         self.cls: type[E] = cls
 
@@ -43,6 +64,10 @@ class EnumMapper[E: Enum](Mapper[str, E]):
 
 
 class QualityMapper(Mapper[str, Quality]):
+    """
+    Map between quality labels and Quality enum cases.
+    """
+
     def from_(self: Self, value: str | None) -> Quality | None:
         if value is None:
             return None
@@ -61,6 +86,10 @@ class QualityMapper(Mapper[str, Quality]):
 
 
 class PrintCommandsMapper(Mapper[list[str], PrintCommands]):
+    """
+    Map between a list of print commands and PrintCommands enum cases.
+    """
+
     def from_(self: Self, value: list[str] | None) -> PrintCommands | None:
         if value is None:
             return None
@@ -77,6 +106,10 @@ class PrintCommandsMapper(Mapper[list[str], PrintCommands]):
 
 
 class DIPSwitchMapper(Mapper[list[str], DIPSwitches]):
+    """
+    Map between lists of activated DIP switches and DIPSwitches.
+    """
+
     def from_(self: Self, value: list[str] | None) -> DIPSwitches:
         if value is None:
             return DIPSwitches.defaults()
@@ -115,6 +148,10 @@ UNITS_MAP: dict[str, Any] = {
 
 
 class DistanceMapper(Mapper[str, Distance]):
+    """
+    Map between a string distance and a Distance.
+    """
+
     parser = seq(
         regex(r"[0-9][0-9]*(\.[0-9])?").map(float) << whitespace,
         alt(*[string(name) for name in UNITS_MAP]),
@@ -138,6 +175,10 @@ class DistanceMapper(Mapper[str, Distance]):
 
 
 class TabStopsMapper(Mapper[list[str], list[Distance]]):
+    """
+    Map between a list of string distances and a list of Ditsance tab stops.
+    """
+
     _mapper = DistanceMapper()
 
     def from_(self: Self, value: list[str] | None) -> list[Distance] | None:
