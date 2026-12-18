@@ -5,8 +5,20 @@
 # name: test_distance_mapper
   'Invalid distance pony'
 # ---
+# name: test_language_mapper
+  'Unexpected value: pony'
+# ---
 # name: test_pitch_mapper
   'Unexpected value: pony'
+# ---
+# name: test_print_commands_mapper
+  'Value must either be ["cr"] or ["cr", "lf", "ff"]'
+# ---
+# name: test_print_commands_mapper.1
+  'Value must either be ["cr"] or ["cr", "lf", "ff"]'
+# ---
+# name: test_print_commands_mapper.2
+  'Value must either be ["cr"] or ["cr", "lf", "ff"]'
 # ---
 # name: test_quality_mapper
   'Unexpected value: pony'

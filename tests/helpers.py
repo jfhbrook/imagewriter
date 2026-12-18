@@ -27,6 +27,9 @@ class ConfigFixture:
     def well_formed(self: Self) -> TestConfig:
         return self._get("well_formed")
 
+    def complete(self: Self) -> TestConfig:
+        return self._get("complete")
+
     def incorrect_types(self: Self) -> TestConfig:
         return self._get("incorrect_types")
 

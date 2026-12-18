@@ -1,0 +1,22 @@
+port: /dev/ttyS0
+dip_switches:
+- 1-6
+- 2-1
+- 2-2
+left_margin: "1 in"
+page_length: "11 in"
+pitch: Ultracondensed
+tab_stops:
+- "0.5 in"
+- "1 in"
+cr_insertion: true
+paper_out_sensor: true
+quality: nlq
+emoji_codes: true
+language: American
+lf_when_line_full: true
+auto_lf_after_cr: true
+perforation_skip: true
+print_commands: ["cr", "lf", "ff"]
+software_select_response: true
+include_eighth_data_bit: true

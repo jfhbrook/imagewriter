@@ -9,6 +9,12 @@ def test_well_formed_config(config_fixture: ConfigFixture, snapshot) -> None:
     assert config.as_written == snapshot
 
 
+def test_complete_config(config_fixture: ConfigFixture, snapshot) -> None:
+    config = config_fixture.complete()
+    assert config == snapshot
+    assert config.as_written == snapshot
+
+
 def test_no_dip_switches_config(config_fixture: ConfigFixture, snapshot) -> None:
     config = config_fixture.no_dip_switches()
     assert config == snapshot

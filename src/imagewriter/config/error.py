@@ -13,3 +13,5 @@ class ConfigValueError(ValueError):
             rest = "\n".join([f"  {line}" for line in lines])
 
             message += f"- {name}: {first}\n{rest}\n"
+
+        super().__init__(message)

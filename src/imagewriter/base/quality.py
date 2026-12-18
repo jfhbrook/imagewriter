@@ -42,10 +42,10 @@ class Quality(Enum):
             "draft": cls.DRAFT,
             "correspondence": cls.CORRESPONDENCE,
             "nlq": cls.NEAR_LETTER_QUALITY,
-            "NLQ": cls.NEAR_LETTER_QUALITY,
             "near letter quality": cls.NEAR_LETTER_QUALITY,
-        }[name]
+        }[name.lower()]
 
+    # TODO: Shadows enum's native name property
     @property
     def name(self: Self) -> str:
         return {
