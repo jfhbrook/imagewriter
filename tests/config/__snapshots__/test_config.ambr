@@ -1,9 +1,71 @@
 # serializer version: 1
+# name: test_complete_config
+  TestConfig(
+    auto_lf_after_cr=True,
+    cr_insertion=True,
+    dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
+    distance_between_lines=None,
+    emoji_codes=True,
+    include_eighth_data_bit=True,
+    language=<Language.AMERICAN: 'American'>,
+    left_margin=Inch(1.0),
+    lf_when_line_full=True,
+    page_length=Inch(11.0),
+    paper_out_sensor=True,
+    perforation_skip=True,
+    pitch=<Pitch.ULTRACONDENSED: 'Ultracondensed'>,
+    port='/dev/ttyS0',
+    print_commands=<PrintCommands.CR_LF_AND_FF: True>,
+    quality=<Quality.NEAR_LETTER_QUALITY: '2'>,
+    slashed_zero=None,
+    software_select_response=True,
+    tab_stops=list([
+      Inch(0.5),
+      Inch(1.0),
+    ]),
+  )
+# ---
+# name: test_complete_config.1
+  '''
+  auto_lf_after_cr: true
+  cr_insertion: true
+  dip_switches:
+  - 1-6
+  - 2-1
+  - 2-2
+  emoji_codes: true
+  include_eighth_data_bit: true
+  language: American
+  left_margin: 1 in
+  lf_when_line_full: true
+  page_length: 11 in
+  paper_out_sensor: true
+  perforation_skip: true
+  pitch: Ultracondensed
+  port: /dev/ttyS0
+  print_commands:
+  - cr
+  - lf
+  - ff
+  quality: NLQ
+  software_select_response: true
+  tab_stops:
+  - 0.5 in
+  - 1 in
+  
+  '''
+# ---
 # name: test_incorrect_types_config
-  ConfigValueError([('quality', ValueError('Unexpected value: bad'))])
+  ConfigValueError('Unexpected configuration:\n\n- quality: Unexpected value: bad\n\n')
 # ---
 # name: test_malformed_dip_switches_config
-  "[('dip_switches', ValueError('Unexpected dip switches: pony'))]"
+  '''
+  Unexpected configuration:
+  
+  - dip_switches: Unexpected dip switches: pony
+  
+  
+  '''
 # ---
 # name: test_no_dip_switches_config
   TestConfig(

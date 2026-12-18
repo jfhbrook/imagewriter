@@ -2,7 +2,9 @@ from typing import Any, Protocol, Self
 
 from parsy import ParseError, alt, regex, seq, string, whitespace  # type: ignore
 
+from imagewriter.base.character import Language
 from imagewriter.base.pitch import Pitch
+from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitch, DIPSwitches
 from imagewriter.base.units import Centimeter, Distance, Inch, Millimeter, Pica, Point
@@ -52,6 +54,40 @@ class QualityMapper(Mapper[str, Quality]):
             raise ValueError(f"Unexpected value: {value}")
 
 
+class LanguageMapper(Mapper[str, Language]):
+    def from_(self: Self, value: str | None) -> Language | None:
+        if value is None:
+            return None
+        return Language(value)
+
+    def to(self: Self, value: Language) -> str:
+        return value.value
+
+    def validate(self: Self, value: str | None) -> None:
+        if value is None:
+            return
+        try:
+            Language(value)
+        except ValueError:
+            raise ValueError(f"Unexpected value: {value}")
+
+
+class PrintCommandsMapper(Mapper[list[str], PrintCommands]):
+    def from_(self: Self, value: list[str] | None) -> PrintCommands | None:
+        if value is None:
+            return None
+        return PrintCommands.from_labels(value)
+
+    def to(self: Self, value: PrintCommands) -> list[str]:
+        return value.labels
+
+    def validate(self: Self, value: list[str] | None) -> None:
+        if value is None:
+            return
+
+        PrintCommands.from_labels(value)
+
+
 class DIPSwitchMapper(Mapper[list[str], DIPSwitches]):
     def from_(self: Self, value: list[str] | None) -> DIPSwitches:
         if value is None:
@@ -92,7 +128,7 @@ UNITS_MAP: dict[str, Any] = {
 
 class DistanceMapper(Mapper[str, Distance]):
     parser = seq(
-        regex(r"[1-9][0-9]*(\.[0-9])?").map(float) << whitespace,
+        regex(r"[0-9][0-9]*(\.[0-9])?").map(float) << whitespace,
         alt(*[string(name) for name in UNITS_MAP]),
     )
 

@@ -22,7 +22,9 @@ from imagewriter.config.log import log_extra_fields, log_file_not_found, logger
 from imagewriter.config.map import (
     DIPSwitchMapper,
     DistanceMapper,
+    LanguageMapper,
     PitchMapper,
+    PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
 )
@@ -91,13 +93,15 @@ class Config:
         default=None, metadata={"setting": True, "mapper": QualityMapper()}
     )
     emoji_codes: bool | None = field(default=None, metadata={"setting": True})
-    language: Language | None = field(default=None, metadata={"setting": True})
+    language: Language | None = field(
+        default=None, metadata={"setting": True, "mapper": LanguageMapper()}
+    )
     slashed_zero: bool | None = field(default=None, metadata={"setting": True})
     lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
     auto_lf_after_cr: bool | None = field(default=None, metadata={"setting": True})
     perforation_skip: bool | None = field(default=True, metadata={"setting": True})
     print_commands: PrintCommands | None = field(
-        default=None, metadata={"setting": True}
+        default=None, metadata={"setting": True, "mapper": PrintCommandsMapper()}
     )
     software_select_response: bool | None = field(
         default=None, metadata={"setting": True}
@@ -111,6 +115,8 @@ class Config:
         """
         Load the config from a YAML file if present, otherwise return defaults.
         """
+
+        # TODO: lines_per_inch
 
         try:
             with open(str(path), "r") as f:
