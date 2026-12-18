@@ -1,9 +1,8 @@
+from enum import Enum
 from typing import Any, Protocol, Self
 
 from parsy import ParseError, alt, regex, seq, string, whitespace  # type: ignore
 
-from imagewriter.base.character import Language
-from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitch, DIPSwitches
@@ -18,22 +17,29 @@ class Mapper[F, T](Protocol):
     def validate(self: Self, value: F) -> None: ...
 
 
-class PitchMapper(Mapper[str, Pitch]):
-    def from_(self: Self, value: str | None) -> Pitch | None:
+class EnumMapper[E: Enum](Mapper[str, E]):
+    def __init__(self: Self, cls: type[E]) -> None:
+        self.cls: type[E] = cls
+
+    def from_(self: Self, value: str | None) -> E | None:
         if value is None:
             return None
-        return Pitch(value)
+        return self.cls(value)
 
-    def to(self: Self, value: Pitch) -> str:
+    def to(self: Self, value: E) -> str:
         return value.value
 
     def validate(self: Self, value: str | None) -> None:
         if value is None:
             return
         try:
-            Pitch(value)
+            self.cls(value)
         except ValueError:
-            raise ValueError(f"Unexpected value: {value}")
+            raise ValueError(f"Value must be one of: {', '.join(self._values)}")
+
+    @property
+    def _values(self: Self) -> list[str]:
+        return [str(e.value) for e in self.cls]
 
 
 class QualityMapper(Mapper[str, Quality]):
@@ -51,24 +57,6 @@ class QualityMapper(Mapper[str, Quality]):
         try:
             Quality.from_label(value)
         except KeyError:
-            raise ValueError(f"Unexpected value: {value}")
-
-
-class LanguageMapper(Mapper[str, Language]):
-    def from_(self: Self, value: str | None) -> Language | None:
-        if value is None:
-            return None
-        return Language(value)
-
-    def to(self: Self, value: Language) -> str:
-        return value.value
-
-    def validate(self: Self, value: str | None) -> None:
-        if value is None:
-            return
-        try:
-            Language(value)
-        except ValueError:
             raise ValueError(f"Unexpected value: {value}")
 
 

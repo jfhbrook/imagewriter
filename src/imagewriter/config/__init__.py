@@ -22,8 +22,7 @@ from imagewriter.config.log import log_extra_fields, log_file_not_found, logger
 from imagewriter.config.map import (
     DIPSwitchMapper,
     DistanceMapper,
-    LanguageMapper,
-    PitchMapper,
+    EnumMapper,
     PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
@@ -78,7 +77,7 @@ class Config:
         default=None, metadata={"setting": True, "mapper": DistanceMapper()}
     )
     pitch: Pitch | None = field(
-        default=None, metadata={"setting": True, "mapper": PitchMapper()}
+        default=None, metadata={"setting": True, "mapper": EnumMapper(Pitch)}
     )
     tab_stops: list[Distance] | None = field(
         default=None, metadata={"setting": True, "mapper": TabStopsMapper()}
@@ -94,7 +93,7 @@ class Config:
     )
     emoji_codes: bool | None = field(default=None, metadata={"setting": True})
     language: Language | None = field(
-        default=None, metadata={"setting": True, "mapper": LanguageMapper()}
+        default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
     )
     slashed_zero: bool | None = field(default=None, metadata={"setting": True})
     lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})

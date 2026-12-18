@@ -56,7 +56,7 @@
   '''
 # ---
 # name: test_incorrect_types_config
-  ConfigValueError('Unexpected configuration:\n\n- quality: Unexpected value: bad\n\n')
+  ConfigValueError('Unexpected configuration:\n\n- quality: Must be one of: Draft, Correspondence, NLQ\n\n')
 # ---
 # name: test_malformed_dip_switches_config
   '''

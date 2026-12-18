@@ -38,11 +38,14 @@ class Quality(Enum):
 
     @classmethod
     def from_label(cls: type[Self], name: str) -> Quality:
-        return {
-            "Draft": cls.DRAFT,
-            "Correspondence": cls.CORRESPONDENCE,
-            "NLQ": cls.NEAR_LETTER_QUALITY,
-        }[name]
+        try:
+            return {
+                "Draft": cls.DRAFT,
+                "Correspondence": cls.CORRESPONDENCE,
+                "NLQ": cls.NEAR_LETTER_QUALITY,
+            }[name]
+        except KeyError:
+            raise ValueError("Must be one of: Draft, Correspondence, NLQ")
 
     @property
     def label(self: Self) -> str:
