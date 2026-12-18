@@ -34,14 +34,12 @@ def test_pitch_mapper(snapshot) -> None:
 def test_quality_mapper(snapshot) -> None:
     mapper = QualityMapper()
 
-    assert mapper.from_("draft") == Quality.DRAFT
-    assert mapper.from_("correspondence") == Quality.CORRESPONDENCE
+    assert mapper.from_("Draft") == Quality.DRAFT
+    assert mapper.from_("Correspondence") == Quality.CORRESPONDENCE
     assert mapper.from_("NLQ") == Quality.NEAR_LETTER_QUALITY
-    assert mapper.from_("nlq") == Quality.NEAR_LETTER_QUALITY
-    assert mapper.from_("near letter quality") == Quality.NEAR_LETTER_QUALITY
-    assert mapper.to(Quality.DRAFT) == "draft"
+    assert mapper.to(Quality.DRAFT) == "Draft"
 
-    mapper.validate("draft")
+    mapper.validate("Draft")
 
     with pytest.raises(ValueError) as exc_info:
         mapper.validate("pony")
@@ -66,13 +64,13 @@ def test_language_mapper(snapshot) -> None:
 def test_print_commands_mapper(snapshot) -> None:
     mapper = PrintCommandsMapper()
 
-    assert mapper.from_(["cr"]) == PrintCommands.CR_ONLY
-    assert mapper.from_(["cr", "lf", "ff"]) == PrintCommands.CR_LF_AND_FF
+    assert mapper.from_(["CR"]) == PrintCommands.CR_ONLY
+    assert mapper.from_(["CR", "LF", "FF"]) == PrintCommands.CR_LF_AND_FF
 
-    mapper.validate(["cr"])
-    mapper.validate(["cr", "lf", "ff"])
+    mapper.validate(["CR"])
+    mapper.validate(["CR", "LF", "FF"])
 
-    for case in [[], ["cr", "lf"], ["cr", "pony"]]:
+    for case in [[], ["CR", "LF"], ["CR", "pony"]]:
         with pytest.raises(ValueError) as exc_info:
             mapper.validate(case)
 

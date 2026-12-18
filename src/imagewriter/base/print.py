@@ -21,23 +21,21 @@ class PrintCommands(Enum):
 
     @classmethod
     def from_labels(cls: type[Self], names: list[str]) -> PrintCommands:
-        names = [name.lower() for name in names]
-
         try:
-            assert "cr" in names
+            assert "CR" in names
 
-            if "lf" in names:
-                assert "ff" in names
+            if "LF" in names:
+                assert "FF" in names
                 return cls.CR_LF_AND_FF
 
             assert len(names) == 1
 
             return cls.CR_ONLY
         except AssertionError:
-            raise ValueError('Value must either be ["cr"] or ["cr", "lf", "ff"]')
+            raise ValueError('Value must either be ["CR"] or ["CR", "LF", "FF"]')
 
     @property
     def labels(self: Self) -> list[str]:
         if self == PrintCommands.CR_ONLY:
-            return ["cr"]
-        return ["cr", "lf", "ff"]
+            return ["CR"]
+        return ["CR", "LF", "FF"]
