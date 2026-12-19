@@ -30,7 +30,7 @@ pitch: Ultracondensed
 tab_stops:
 - "0.5 in"
 - "1 in"
-cr_insertion: true
+cr_insertion: false
 paper_out_sensor: true
 quality: NLQ
 emoji_codes: true
@@ -39,11 +39,39 @@ lf_when_line_full: true
 auto_lf_after_cr: true
 perforation_skip: true
 print_commands: ["CR", "LF", "FF"]
-software_select_response: true
+software_select_response: false
 include_eighth_data_bit: true
 ```
 
+## Your Options
+
+| Key                      | Type             | Description                                                        |
+|--------------------------|------------------|--------------------------------------------------------------------|
+| port                     | `str`            | The serial port                                                    |
+| dip_switches             | `list[str]`      | A list of "on" DIP switches (see below)                            |
+| left_margin              | `Distance`       | The size of the left margin                                        |
+| page_length              | `Distance`       | The length of the page (11 in or 12 in)                            |
+| pitch                    | `Pitch`          | The printer font's pitch (see below)                               |
+| tab_stops                | `list[Distance]` | Positions of tab stops                                             |
+| cr_insertion             | `bool`           | Whether or not to insert carriage returns before line feeds        |
+| paper_out_sensor         | `bool`           | Whether or not the "paper out" sensor is enabled                   |
+| quality                  | `Quality`        | The print quality (see below)                                      |
+| emoji_codes              | `bool`           | Whether or not to respect Slack style emoji codes in text          |
+| language                 | `Language`       | The font language (see below)                                      |
+| lf_when_line_full        | `bool`           | Whether or not to insert a line feed when the current line is full |
+| auto_lf_after_cr         | `bool`           | Whether or not to insert line feeds after carriage returns         |
+| perforation_skip         | `bool`           | Whether or not to skip perforations in tracked paper               |
+| print_commands           | `list[str]`      | Command characters which trigger printing (see below)              |
+| software_select_response | `bool`           | Whether or not the software "select" command is respected          |
+| include_eighth_data_bit  | `bool`           | Whether or not to respect the eighth data bit (see below)          |
+
+## On The Eighth Data Bit
+
+The ImageWriter II supports only respecting the first seven bits of each byte. Standard "low" ASCII fits within the first seven bits, meaning that standard text is fully supported in 7-bit mode. This mode is meant to support legacy environments, such as AppleSoft BASIC, which do not support sending a full 8 bits. Modern computers do not have this kind of limitation. Therefore, this setting should virtually always be `True` and set in software prior to sending commands.
+
 ## Specifying DIP Switches
+
+The ImageWriter has a bank of physical DIP switches which configure settings on the printer once booted. Most of these settings can be overridden by commands once started (the main exceptions being the baud rate and serial protocol mode). The DIP switch settings are used to calculate default settings when they're not otherwise configured.
 
 To specify DIP switch settings, list switches that are in the "on" position based on their *position* names, rather than their function. This is so DIP switches can be read off the physical switch banks while entered in the fole.
 
