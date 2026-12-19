@@ -9,6 +9,7 @@ from serial.tools.list_ports import comports
 from typeguard import TypeCheckError, check_type
 
 from imagewriter.base.character import Language
+from imagewriter.base.motion import LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
@@ -21,8 +22,10 @@ from imagewriter.config.field_ import F
 from imagewriter.config.log import log_extra_fields, log_file_not_found, logger
 from imagewriter.config.map import (
     DIPSwitchMapper,
+    DistanceBetweenLinesMapper,
     DistanceMapper,
     EnumMapper,
+    LinesPerInchMapper,
     PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
@@ -81,9 +84,26 @@ class Config:
     """
 
     port: str = field(default_factory=default_port)
+    include_eighth_data_bit: bool | None = field(
+        default=True, metadata={"setting": True}
+    )
+
     dip_switches: DIPSwitches = field(
         default_factory=DIPSwitches.defaults, metadata={"mapper": DIPSwitchMapper()}
     )
+
+    software_select_response: bool | None = field(
+        default=None, metadata={"setting": True}
+    )
+    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
+    print_commands: PrintCommands | None = field(
+        default=PrintCommands.CR_LF_AND_FF,
+        metadata={"setting": True, "mapper": PrintCommandsMapper()},
+    )
+    auto_lf_after_cr: bool | None = field(default=False, metadata={"setting": True})
+    slashed_zero: bool = field(default=False, metadata={"setting": True})
+    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
+
     left_margin: Distance | None = field(
         default=None, metadata={"setting": True, "mapper": DistanceMapper()}
     )
@@ -94,33 +114,23 @@ class Config:
         default=None, metadata={"setting": True, "mapper": EnumMapper(Pitch)}
     )
     tab_stops: list[Distance] | None = field(
-        default=None, metadata={"setting": True, "mapper": TabStopsMapper()}
+        default_factory=list, metadata={"setting": True, "mapper": TabStopsMapper()}
     )
     distance_between_lines: Distance | None = field(
-        default=None, metadata={"setting": True}
+        default=None, metadata={"setting": True, "mapper": DistanceBetweenLinesMapper()}
     )
-    # lines_per_inch: LinesPerInch | None,
+    lines_per_inch: LinesPerInch | None = field(
+        default=None, metadata={"mapper": LinesPerInchMapper()}
+    )
     cr_insertion: bool | None = field(default=None, metadata={"setting": True})
     paper_out_sensor: bool | None = field(default=None, metadata={"setting": True})
     quality: Quality | None = field(
-        default=None, metadata={"setting": True, "mapper": QualityMapper()}
+        default=Quality.NEAR_LETTER_QUALITY,
+        metadata={"setting": True, "mapper": QualityMapper()},
     )
-    emoji_codes: bool | None = field(default=None, metadata={"setting": True})
+    emoji_codes: bool | None = field(default=True, metadata={"setting": True})
     language: Language | None = field(
         default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
-    )
-    slashed_zero: bool | None = field(default=None, metadata={"setting": True})
-    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
-    auto_lf_after_cr: bool | None = field(default=None, metadata={"setting": True})
-    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
-    print_commands: PrintCommands | None = field(
-        default=None, metadata={"setting": True, "mapper": PrintCommandsMapper()}
-    )
-    software_select_response: bool | None = field(
-        default=None, metadata={"setting": True}
-    )
-    include_eighth_data_bit: bool | None = field(
-        default=True, metadata={"setting": True}
     )
 
     @classmethod
@@ -159,6 +169,8 @@ class Config:
     def _validate(cls: type[Self], config: dict[str, Any]) -> None:
         extra = dict(config)
 
+        cls._validate_exclusive(extra)
+
         errors: list[ErrorInfo] = []
 
         for f in fields(cls):
@@ -172,16 +184,27 @@ class Config:
         raise ConfigValueError(errors)
 
     @classmethod
+    def _validate_exclusive(cls: type[Self], config: dict[str, Any]) -> None:
+        for keys in [["distance_between_lines", "lines_per_inch"]]:
+            count = 0
+            for key in keys:
+                if config.get(key) is not None:
+                    count += 1
+
+            if count > 1:
+                raise ValueError(f"Can not set multiple of: {', '.join(keys)}")
+
+    @classmethod
     def _validate_field(
         cls: type[Self],
-        missing: dict[str, Any],
+        extra: dict[str, Any],
         field: Field,
         errors: list[tuple[str, Exception]],
     ) -> None:
-        if field.name in missing:
+        if field.name in extra:
             try:
                 f = F(field)
-                value = missing.pop(field.name)
+                value = extra.pop(field.name)
 
                 if f.is_mapped:
                     f.mapper.validate(value)

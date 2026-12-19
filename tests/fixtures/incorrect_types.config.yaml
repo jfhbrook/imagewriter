@@ -1,9 +1,21 @@
+port: true
+include_eighth_data_bit: pony
 dip_switches:
-- 2-2
-- 1-6
-- 2-1
-include_eighth_data_bit: true
-lf_when_line_full: true
-perforation_skip: true
-quality: bad
-port: /dev/ttyS0
+- "pony"
+language: Ukrainian
+software_select_response: pony
+lf_when_line_full: pony
+print_commands: ["CR", "LF"]
+auto_lf_after_cr: pony
+slashed_zero: pony
+perforation_skip: pony
+left_margin: pony
+page_length: pony
+pitch: pony
+tab_stops:
+- pony
+lines_per_inch: 7
+cr_insertion: pony
+paper_out_sensor: pony
+quality: pony
+emoji_codes: pony

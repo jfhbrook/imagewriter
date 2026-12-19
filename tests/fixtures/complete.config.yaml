@@ -1,22 +1,24 @@
 port: /dev/ttyS0
+include_eighth_data_bit: true
 dip_switches:
 - 1-6
 - 2-1
 - 2-2
+language: American
+software_select_response: true
+lf_when_line_full: true
+print_commands: ["CR", "LF", "FF"]
+auto_lf_after_cr: true
+slashed_zero: true
+perforation_skip: true
 left_margin: "1 in"
 page_length: "11 in"
 pitch: Ultracondensed
 tab_stops:
 - "0.5 in"
 - "1 in"
+lines_per_inch: 6
 cr_insertion: true
 paper_out_sensor: true
 quality: NLQ
 emoji_codes: true
-language: American
-lf_when_line_full: true
-auto_lf_after_cr: true
-perforation_skip: true
-print_commands: ["CR", "LF", "FF"]
-software_select_response: true
-include_eighth_data_bit: true
