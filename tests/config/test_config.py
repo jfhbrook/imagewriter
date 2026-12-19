@@ -27,7 +27,13 @@ def test_incorrect_types_config(config_fixture: ConfigFixture, snapshot) -> None
     assert exc_info.value == snapshot
 
 
-def test_malformed_dip_switches_config(config_fixture: ConfigFixture, snapshot) -> None:
+def test_exclusive_config(config_fixture: ConfigFixture, snapshot) -> None:
     with pytest.raises(ValueError) as exc_info:
-        config_fixture.malformed_dip_switches()
+        config_fixture.exclusive()
     assert str(exc_info.value) == snapshot
+
+
+def test_distance_between_lines_config(config_fixture: ConfigFixture, snapshot) -> None:
+    config = config_fixture.distance_between_lines()
+    assert config == snapshot
+    assert config.as_written == snapshot

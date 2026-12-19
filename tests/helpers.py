@@ -33,11 +33,14 @@ class ConfigFixture:
     def incorrect_types(self: Self) -> TestConfig:
         return self._get("incorrect_types")
 
-    def malformed_dip_switches(self: Self) -> TestConfig:
-        return self._get("malformed_dip_switches")
-
     def no_dip_switches(self: Self) -> TestConfig:
         return self._get("no_dip_switches")
+
+    def exclusive(self: Self) -> TestConfig:
+        return self._get("exclusive")
+
+    def distance_between_lines(self: Self) -> TestConfig:
+        return self._get("distance_between_lines")
 
 
 class MockSerial(Serial):

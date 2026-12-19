@@ -1,12 +1,17 @@
 from enum import Enum
-from typing import Any, Protocol, Self
+from typing import Any, Protocol, Self, TypeGuard
 
 from parsy import ParseError, alt, regex, seq, string, whitespace  # type: ignore
 
+from imagewriter.base.motion import is_lines_per_inch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitch, DIPSwitches
 from imagewriter.base.units import Centimeter, Distance, Inch, Millimeter, Pica, Point
+
+
+def is_str_list(value: Any) -> TypeGuard[list[str]]:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
 
 
 class Mapper[F, T](Protocol):
@@ -26,7 +31,8 @@ class Mapper[F, T](Protocol):
         """
         ...
 
-    def validate(self: Self, value: F) -> None:
+    # TODO: value should be Any
+    def validate(self: Self, value: Any) -> None:
         """
         Validate a raw value.
         """
@@ -50,9 +56,10 @@ class EnumMapper[E: Enum](Mapper[str, E]):
     def to(self: Self, value: E) -> str:
         return value.value
 
-    def validate(self: Self, value: str | None) -> None:
+    def validate(self: Self, value: Any) -> None:
         if value is None:
             return
+
         try:
             self.cls(value)
         except ValueError:
@@ -61,81 +68,6 @@ class EnumMapper[E: Enum](Mapper[str, E]):
     @property
     def _values(self: Self) -> list[str]:
         return [str(e.value) for e in self.cls]
-
-
-class QualityMapper(Mapper[str, Quality]):
-    """
-    Map between quality labels and Quality enum cases.
-    """
-
-    def from_(self: Self, value: str | None) -> Quality | None:
-        if value is None:
-            return None
-        return Quality.from_label(value)
-
-    def to(self: Self, value: Quality) -> str:
-        return value.label
-
-    def validate(self: Self, value: str | None) -> None:
-        if value is None:
-            return
-        try:
-            Quality.from_label(value)
-        except KeyError:
-            raise ValueError(f"Unexpected value: {value}")
-
-
-class PrintCommandsMapper(Mapper[list[str], PrintCommands]):
-    """
-    Map between a list of print commands and PrintCommands enum cases.
-    """
-
-    def from_(self: Self, value: list[str] | None) -> PrintCommands | None:
-        if value is None:
-            return None
-        return PrintCommands.from_labels(value)
-
-    def to(self: Self, value: PrintCommands) -> list[str]:
-        return value.labels
-
-    def validate(self: Self, value: list[str] | None) -> None:
-        if value is None:
-            return
-
-        PrintCommands.from_labels(value)
-
-
-class DIPSwitchMapper(Mapper[list[str], DIPSwitches]):
-    """
-    Map between lists of activated DIP switches and DIPSwitches.
-    """
-
-    def from_(self: Self, value: list[str] | None) -> DIPSwitches:
-        if value is None:
-            return DIPSwitches.defaults()
-
-        return DIPSwitches({DIPSwitch(key) for key in value})
-
-    def to(self: Self, value: DIPSwitches) -> list[str]:
-        return sorted([switch.value for switch in value.switches])
-
-    def validate(self: Self, value: Any) -> None:
-        if value is None:
-            return
-
-        if not isinstance(value, list):
-            raise ValueError("Must be a list of strings")  # noqa
-
-        unexpected: list[str] = []
-
-        for name in value:
-            if name not in DIPSwitch:
-                unexpected.append(name)
-
-        if unexpected:
-            message = "Unexpected dip switches: " + ", ".join(unexpected)
-
-            raise ValueError(message)
 
 
 UNITS_MAP: dict[str, Any] = {
@@ -160,7 +92,10 @@ class DistanceMapper(Mapper[str, Distance]):
     def from_(self: Self, value: str | None) -> Distance | None:
         if value is None:
             return None
-        v, unit = self.parser.parse(value)
+        try:
+            v, unit = self.parser.parse(value)
+        except TypeError:
+            raise ValueError(f"Invalid distance {value}")
 
         return UNITS_MAP[unit](v)
 
@@ -169,9 +104,66 @@ class DistanceMapper(Mapper[str, Distance]):
 
     def validate(self: Self, value: Any) -> None:
         try:
+            assert isinstance(value, str)
             self.parser.parse(value)
-        except ValueError, ParseError:
+        except AssertionError, ValueError, ParseError:
             raise ValueError(f"Invalid distance {value}")
+
+
+class DIPSwitchMapper(Mapper[list[str], DIPSwitches]):
+    """
+    Map between lists of activated DIP switches and DIPSwitches.
+    """
+
+    def from_(self: Self, value: list[str] | None) -> DIPSwitches:
+        if value is None:
+            return DIPSwitches.defaults()
+
+        return DIPSwitches({DIPSwitch(key) for key in value})
+
+    def to(self: Self, value: DIPSwitches) -> list[str]:
+        return sorted([switch.value for switch in value.switches])
+
+    def validate(self: Self, value: Any) -> None:
+        if value is None:
+            return
+
+        if not is_str_list(value):
+            raise ValueError("Must be a list of DIP switches")
+
+        unexpected: list[str] = []
+
+        for name in value:
+            if name not in DIPSwitch:
+                unexpected.append(name)
+
+        if unexpected:
+            message = "Unexpected dip switches: " + ", ".join(unexpected)
+
+            raise ValueError(message)
+
+
+class PrintCommandsMapper(Mapper[list[str], PrintCommands]):
+    """
+    Map between a list of print commands and PrintCommands enum cases.
+    """
+
+    def from_(self: Self, value: list[str] | None) -> PrintCommands | None:
+        if value is None:
+            return None
+        return PrintCommands.from_labels(value)
+
+    def to(self: Self, value: PrintCommands) -> list[str]:
+        return value.labels
+
+    def validate(self: Self, value: Any) -> None:
+        if value is None:
+            return
+
+        if not is_str_list(value):
+            raise ValueError("Must be a list of print commands")
+
+        PrintCommands.from_labels(value)
 
 
 class TabStopsMapper(Mapper[list[str], list[Distance]]):
@@ -196,7 +188,75 @@ class TabStopsMapper(Mapper[list[str], list[Distance]]):
         return [str(v) for v in value]
 
     def validate(self: Self, value: Any) -> None:
-        if not isinstance(value, list):
-            raise ValueError("Tab stops must be a list")  # noqa
+        if not is_str_list(value):
+            raise ValueError("Must be a list of distances")
         for v in value:
             self._mapper.validate(v)
+
+
+class DistanceBetweenLinesMapper(DistanceMapper):
+    def from_(self: Self, value: str | None) -> Distance | None:
+        return self._from(value)
+
+    def validate(self: Self, value: Any) -> None:
+        self._from(value)
+
+    def _from(self: Self, value: str | None) -> Distance | None:
+        distance = super().from_(value)
+
+        self._validate(distance)
+
+        return distance
+
+    def _validate(self: Self, value: Distance | None) -> None:
+        if value is None:
+            return
+
+        distance = value.into(Inch).value * 144
+
+        if distance < 1 or distance > 99:
+            raise ValueError(
+                "Distance between lines must be between 1/144 in and 99/144 in"
+            )
+
+
+class LinesPerInchMapper(Mapper[int, int]):
+    def from_(self: Self, value: int | None) -> int | None:
+        if value is None:
+            return None
+
+        self.validate(value)
+
+        return value
+
+    def to(self: Self, value: int) -> int:
+        return value
+
+    def validate(self: Self, value: Any) -> None:
+        if value is None:
+            return
+
+        if not (isinstance(value, int) and is_lines_per_inch(value)):
+            raise ValueError("May only set 6 or 8 lines per inch")
+
+
+class QualityMapper(Mapper[str, Quality]):
+    """
+    Map between quality labels and Quality enum cases.
+    """
+
+    def from_(self: Self, value: str | None) -> Quality | None:
+        if value is None:
+            return None
+        return Quality.from_label(value)
+
+    def to(self: Self, value: Quality) -> str:
+        return value.label
+
+    def validate(self: Self, value: Any) -> None:
+        if value is None:
+            return
+        try:
+            Quality.from_label(value)
+        except KeyError:
+            raise ValueError(f"Unexpected value: {value}")
