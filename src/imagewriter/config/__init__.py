@@ -30,35 +30,27 @@ from imagewriter.config.map import (
     QualityMapper,
     TabStopsMapper,
 )
-from imagewriter.config.path import CONFIG_FILE_PATHS, DEFAULT_CONFIG_FILE_PATH
+from imagewriter.config.path import DEFAULT_CONFIG_FILE_PATH, eligible_config_paths
 
 
 def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
     """
     Find a config file path with the following logic:
 
-    - If the `IMAGEWRITER_CONFIG` environment variable is defined,
-    use that path
-    - Check for `~/.config/imagewriter/config.{yaml|yml}`
-    - Check for `/etc/imagewriter/config.{yaml|yml}`
-    - Return `~/.config/imagewriter/config.yaml`
+    - Return the first of the following paths that exists:
+      - The path in the `IMAGEWRITER_CONFIG` environment variable, if defined
+      - `~/.config/imagewriter/config.{yaml|yml}`
+      - `/etc/imagewriter/config.{yaml|yml}`
+    - Otherwise, return `~/.config/imagewriter/config.yaml`
 
     The returned path is not guaranteed to exist, as it may be used for saving a new
     config file.
     """
 
-    paths = (
-        [Path(env["IMAGEWRITER_CONFIG"])]
-        if "IMAGEWRITER_CONFIG" in env
-        else CONFIG_FILE_PATHS
-    )
-
-    for path in paths:
-        try:
-            with open(str(path), "r"):
-                return path
-        except FileNotFoundError:
-            continue
+    for path in eligible_config_paths(env):
+        if path.exists():
+            return path
+        continue
 
     log_file_not_found()
 

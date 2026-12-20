@@ -17,6 +17,7 @@ from imagewriter.widgets.config.motion import (
     PerforationSkipWidget,
 )
 from imagewriter.widgets.config.paper import PaperOutSensorWidget
+from imagewriter.widgets.config.path import ConfigPathWidget
 from imagewriter.widgets.config.pitch import PitchWidget
 from imagewriter.widgets.config.print import PrintCommandsWidget
 from imagewriter.widgets.config.quality import QualityWidget
@@ -64,6 +65,9 @@ class ConfigWidget(widgets.VBox):
         # Current settings may include things not in the config
         self._settings = client.settings
 
+        # Path
+        self._path_widget = ConfigPathWidget()
+
         # Serial settings
         self._port_widget = PortWidget(client)
         self._include_eighth_data_bit_widget = IncludeEighthDataBitWidget(client)
@@ -98,6 +102,7 @@ class ConfigWidget(widgets.VBox):
 
         super().__init__(
             [
+                self._path_widget,
                 Label("Page Settings"),
                 # TODO: Right justify labels
                 widgets.HBox(

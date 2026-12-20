@@ -5,6 +5,7 @@ import ipywidgets as widgets  # type: ignore
 from imagewriter.base.quality import Quality
 from imagewriter.client import Client
 
+# TODO: Leverage lookups in base quality
 QUALITIES: dict[str, Quality] = {
     "Correspondence": Quality.CORRESPONDENCE,
     "Draft": Quality.DRAFT,
