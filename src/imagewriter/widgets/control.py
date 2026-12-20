@@ -3,6 +3,7 @@ from typing import Self
 import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.settings import Settings
+from imagewriter.client import Client
 from imagewriter.connection import Connection
 from imagewriter.container import Container
 from imagewriter.serial import Serial
@@ -21,20 +22,14 @@ class ControlPanel(widgets.Tab):
     """
 
     def __init__(self: Self) -> None:
-        self._connection: Connection | None = None
-        self.container: Container = Container()
-
-        # Grab needed dependencies
-        port = self.container.port()
-        dip_switches = self.container.dip_switches()
-        settings = self.container.settings()
+        self.client = Client(Container())
 
         # Child widgets
-        self._serial_widget = SerialWidget(port, dip_switches)
-        self._settings_widget = SettingsWidget(dip_switches, settings)
+        self._serial_widget = SerialWidget(self.client)
+        self._settings_widget = SettingsWidget(self.client)
         self._test_widget = TestWidget()
         self._top_of_form_widget = TopOfFormWidget()
-        self._dip_switch_widget = DIPSwitchWidget(dip_switches)
+        self._dip_switch_widget = DIPSwitchWidget(self.client)
         self._activity_widget = ActivityWidget()
 
         super().__init__(
@@ -65,12 +60,12 @@ class ControlPanel(widgets.Tab):
 
     @property
     def settings(self: Self) -> Settings:
-        return self.container.settings()
+        return self.client.settings
 
     def connection(self: Self) -> Connection:
         try:
-            executor = self.container.executor()
-            connection = self.container.connection()
+            executor = self.client.executor
+            connection = self.client.connection
         except Exception as exc:
             self._serial_widget.error(exc)
             raise
@@ -86,9 +81,9 @@ class ControlPanel(widgets.Tab):
 
     # Reload the connection whenever underlying container settings change
     def _reload_connection(self: Self) -> None:
-        if self._connection:
-            self._connection.shutdown()
-        self._connection = self.connection()
+        if self.client.connection:
+            self.client.connection.shutdown()
+        self.client.connection = self.connection()
 
     def _connect(self: Self) -> Connection:
         if not self._connection:
@@ -100,13 +95,13 @@ class ControlPanel(widgets.Tab):
 
     # Triggered when we reload the port, typically from clicking "connect".
     def _reload_port(self: Self) -> None:
-        self.container.port.override(self._serial_widget.port)
+        self.client.port = self._serial_widget.port
 
         self._reload_connection()
 
     # Triggered when we reload the settings, typically from clicking "apply".
     def _reload_settings(self: Self) -> None:
-        self.container.settings.override(self._settings_widget.settings)
+        self.client.settings = self._settings_widget.settings
         self._reload_connection()
 
     # Triggered when the "connect/disconnect" button is clicked
@@ -164,7 +159,7 @@ class ControlPanel(widgets.Tab):
         widget.set_top_of_form(connection)
 
     def _print_test_page(self: Self, widget: TestWidget) -> None:
-        test_page = self.container.test_page()
+        test_page = self.client.test_page()
         connection = self._connect()
 
         widget.print_test_page(connection, test_page)
@@ -174,4 +169,4 @@ class ControlPanel(widgets.Tab):
         widget.run_memory_test(connection.serial, connection)
 
     def shutdown(self: Self) -> None:
-        self._activity_widget.shutdown()
+        pass

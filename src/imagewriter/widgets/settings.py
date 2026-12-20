@@ -5,8 +5,8 @@ import ipywidgets as widgets  # type: ignore
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.settings import Settings
-from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
+from imagewriter.client import Client
 from imagewriter.connection import Connection
 from imagewriter.encoding.settings import apply_settings
 from imagewriter.widgets.base import Label
@@ -17,7 +17,8 @@ from imagewriter.widgets.units import DistanceWidget
 
 
 class LeftMarginWidget(DistanceWidget):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
         self._settings = settings
         super().__init__(settings.left_margin, Inch(8), self._step(settings.pitch))
         self.layout.width = "50%"
@@ -375,19 +376,10 @@ class SettingsCallback(Protocol):
 
 
 class SettingsWidget(widgets.VBox):
-    def __init__(
-        self: Self,
-        dip_switches: DIPSwitches | None = None,
-        settings: Settings | None = None,
-    ) -> None:
-        dip_sw = dip_switches if dip_switches is not None else DIPSwitches.defaults()
-        self._settings: Settings = (
-            settings
-            if settings is not None
-            else Settings(dip_sw, SoftwareSwitches.defaults(dip_sw))
-        )
+    def __init__(self: Self, client: Client) -> None:
+        self._settings = client.settings
 
-        self._left_margin_widget = LeftMarginWidget(self._settings)
+        self._left_margin_widget = LeftMarginWidget(client)
 
         self._page_length_widget = PageLengthWidget(self._settings)
 
