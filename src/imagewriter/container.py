@@ -27,6 +27,11 @@ def provide_config(config_path: Path) -> Config:
     return Config.load(config_path)
 
 
+# TODO: Remove this after rewriting widgets
+def provide_port(config: Config) -> str:
+    return config.port
+
+
 def provide_dip_switches(config: Config) -> DIPSwitches:
     return config.dip_switches
 
@@ -106,6 +111,8 @@ class Container(containers.DeclarativeContainer):
     config_path = providers.Factory(find_config_path, env=env)
 
     config = providers.Factory(provide_config, config_path)
+
+    port = providers.Factory(provide_port, config=config)
 
     dip_switches = providers.Callable(provide_dip_switches, config=config)
 
