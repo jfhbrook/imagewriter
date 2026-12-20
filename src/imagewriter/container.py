@@ -18,7 +18,6 @@ from imagewriter.connection import Connection
 from imagewriter.debug import SerialStateObserver
 from imagewriter.render import DocumentRenderer, PandocRenderer, RichTextBuilder
 from imagewriter.serial import Serial
-from imagewriter.test import TestPage
 
 logger = structlog.get_logger()
 
@@ -146,10 +145,3 @@ class Container(containers.DeclarativeContainer):
     rich_text_builder = providers.Factory(RichTextBuilder, settings=settings)
     document_renderer = providers.Factory(DocumentRenderer, settings=settings)
     pandoc_renderer = providers.Factory(PandocRenderer, settings=settings)
-
-    # Test page
-    test_page = providers.Factory(
-        TestPage,
-        rich_text_builder=rich_text_builder,
-        pandoc_renderer=pandoc_renderer,
-    )

@@ -156,7 +156,7 @@ def hello_world(character_encoder: CharacterEncoder) -> list[Command]:
 
 @pytest.fixture
 def test_page(container: Container) -> _TestPage:
-    return container.test_page()
+    return _TestPage(container)
 
 
 @pytest.fixture
