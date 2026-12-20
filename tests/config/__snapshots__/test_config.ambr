@@ -74,7 +74,7 @@
     paper_out_sensor=None,
     perforation_skip=True,
     pitch=None,
-    port='/dev/ttyUSB0',
+    port='/dev/ttyS0',
     print_commands=None,
     quality=None,
     slashed_zero=False,
@@ -94,7 +94,7 @@
   include_eighth_data_bit: true
   lf_when_line_full: true
   perforation_skip: true
-  port: /dev/ttyUSB0
+  port: /dev/ttyS0
   slashed_zero: false
   
   '''
