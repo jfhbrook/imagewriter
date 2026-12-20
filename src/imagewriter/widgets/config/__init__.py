@@ -6,11 +6,9 @@ from imagewriter.base.settings import Settings
 from imagewriter.client import Client
 from imagewriter.connection import Connection
 from imagewriter.encoding.settings import apply_settings
-from imagewriter.widgets.base.character import LanguageWidget
-from imagewriter.widgets.base.pitch import PitchWidget
-from imagewriter.widgets.base.quality import QualityWidget
 from imagewriter.widgets.config.attributes import SlashedZeroWidget
 from imagewriter.widgets.config.boundaries import LeftMarginWidget, PageLengthWidget
+from imagewriter.widgets.config.character import EmojiCodesWidget, LanguageWidget
 from imagewriter.widgets.config.motion import (
     AutoLFAfterCRWidget,
     CRInsertionWidget,
@@ -19,9 +17,11 @@ from imagewriter.widgets.config.motion import (
     PerforationSkipWidget,
 )
 from imagewriter.widgets.config.paper import PaperOutSensorWidget
+from imagewriter.widgets.config.pitch import PitchWidget
 from imagewriter.widgets.config.print import PrintCommandsWidget
+from imagewriter.widgets.config.quality import QualityWidget
 from imagewriter.widgets.config.select import SoftwareSelectResponseWidget
-from imagewriter.widgets.config.serial import IncludeEighthDataBitWidget
+from imagewriter.widgets.config.serial import IncludeEighthDataBitWidget, PortWidget
 from imagewriter.widgets.toolkit import Label
 
 
@@ -59,16 +59,26 @@ class ConfigCallback(Protocol):
 
 class ConfigWidget(widgets.VBox):
     def __init__(self: Self, client: Client) -> None:
+        # TODO: ConfigPathWidget
+
+        # Current settings may include things not in the config
         self._settings = client.settings
 
-        self._left_margin_widget = LeftMarginWidget(client)
+        # Serial settings
+        self._port_widget = PortWidget(client)
+        self._include_eighth_data_bit_widget = IncludeEighthDataBitWidget(client)
 
-        self._page_length_widget = PageLengthWidget(client)
-
+        # Other settings
         self._language_widget = LanguageWidget(client)
-
+        self._software_select_response_widget = SoftwareSelectResponseWidget(client)
+        self._lf_when_line_full_widget = LFWhenLineFullWidget(client)
+        self._print_commands_widget = PrintCommandsWidget(client)
+        self._auto_lf_after_cr_widget = AutoLFAfterCRWidget(client)
         self._slashed_zero_widget = SlashedZeroWidget(client)
+        self._perforation_skip_widget = PerforationSkipWidget(client)
 
+        self._left_margin_widget = LeftMarginWidget(client)
+        self._page_length_widget = PageLengthWidget(client)
         self._pitch_widget = PitchWidget(client)
 
         # TODO: tab stops
@@ -77,16 +87,11 @@ class ConfigWidget(widgets.VBox):
 
         self._line_spacing_widget.layout.width = "75%"
 
-        self._lf_when_line_full_widget = LFWhenLineFullWidget(client)
-        self._auto_lf_after_cr_widget = AutoLFAfterCRWidget(client)
         self._cr_insertion_widget = CRInsertionWidget(client)
-        self._perforation_skip_widget = PerforationSkipWidget(client)
         self._paper_out_sensor_widget = PaperOutSensorWidget(client)
-        self._print_commands_widget = PrintCommandsWidget(client)
 
         self._quality_widget = QualityWidget(client)
-        self._software_select_response_widget = SoftwareSelectResponseWidget(client)
-        self._include_eighth_data_bit_widget = IncludeEighthDataBitWidget(client)
+        self._emoji_codes_widget = EmojiCodesWidget(client)
 
         self._apply_button = ApplyButtonWidget()
         self._apply_status = ApplyStatusWidget()
@@ -137,9 +142,6 @@ class ConfigWidget(widgets.VBox):
                 ),
             ]
         )
-
-    def set_pitch(self: Self, value: str) -> None:
-        self._left_margin_widget.set_pitch(self._pitch_widget.pitch)
 
     @property
     def settings(self: Self) -> Settings:

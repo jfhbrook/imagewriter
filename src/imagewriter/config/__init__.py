@@ -92,6 +92,9 @@ class Config:
         default_factory=DIPSwitches.defaults, metadata={"mapper": DIPSwitchMapper()}
     )
 
+    language: Language | None = field(
+        default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
+    )
     software_select_response: bool | None = field(
         default=None, metadata={"setting": True}
     )
@@ -129,9 +132,6 @@ class Config:
         metadata={"setting": True, "mapper": QualityMapper()},
     )
     emoji_codes: bool | None = field(default=True, metadata={"setting": True})
-    language: Language | None = field(
-        default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
-    )
 
     @classmethod
     def load(cls: type[Self], path: Path) -> Self:

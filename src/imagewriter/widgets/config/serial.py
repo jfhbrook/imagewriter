@@ -1,8 +1,27 @@
 from typing import Self
 
 import ipywidgets as widgets  # type: ignore
+from serial.tools.list_ports import comports
 
 from imagewriter.client import Client
+
+
+class PortWidget(widgets.Dropdown):
+    def __init__(self: Self, client: Client) -> None:
+        ports: list[str] = [port.device for port in comports()]
+
+        super().__init__(
+            options=ports, value=client.port, description="Serial Port:", disabled=False
+        )
+
+    @property
+    def port(self: Self) -> str:
+        assert isinstance(self.value, str)
+        return self.value
+
+    @port.setter
+    def port(self: Self, port: str) -> None:
+        self.value = port
 
 
 class IncludeEighthDataBitWidget(widgets.Dropdown):
