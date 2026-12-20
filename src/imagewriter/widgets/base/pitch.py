@@ -3,15 +3,16 @@ from typing import Self
 import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.pitch import Pitch
+from imagewriter.client import Client
 
 PITCHES: dict[str, Pitch] = {pitch.value: pitch for pitch in Pitch}
 
 
 class PitchWidget(widgets.Dropdown):
-    def __init__(self: Self, pitch: Pitch) -> None:
+    def __init__(self: Self, client: Client) -> None:
         super().__init__(
             options=list(PITCHES.keys()),
-            value=pitch.value,
+            value=client.settings.pitch.value,
             description="Pitch:",
             disabled=False,
         )

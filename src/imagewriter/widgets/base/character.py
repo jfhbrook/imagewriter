@@ -3,15 +3,16 @@ from typing import Self
 import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.character import Language
+from imagewriter.client import Client
 
 LANGUAGES: dict[str, Language] = {language.value: language for language in Language}
 
 
 class LanguageWidget(widgets.Dropdown):
-    def __init__(self: Self, language: Language) -> None:
+    def __init__(self: Self, client: Client) -> None:
         super().__init__(
             options=list(LANGUAGES.keys()),
-            value=language.value,
+            value=client.settings.language.value,
             description="Language:",
             disabled=False,
         )

@@ -3,6 +3,7 @@ from typing import Self
 import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.quality import Quality
+from imagewriter.client import Client
 
 QUALITIES: dict[str, Quality] = {
     "Correspondence": Quality.CORRESPONDENCE,
@@ -16,10 +17,10 @@ QUALITY_NAMES: dict[Quality, str] = {
 
 
 class QualityWidget(widgets.Dropdown):
-    def __init__(self: Self, quality: Quality) -> None:
+    def __init__(self: Self, client: Client) -> None:
         super().__init__(
             options=list(QUALITIES.keys()),
-            value=QUALITY_NAMES[quality],
+            value=QUALITY_NAMES[client.settings.quality],
             description="Quality:",
             disabled=False,
         )

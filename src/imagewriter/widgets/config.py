@@ -9,17 +9,18 @@ from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.connection import Connection
 from imagewriter.encoding.settings import apply_settings
-from imagewriter.widgets.base import Label
-from imagewriter.widgets.language import LanguageWidget
-from imagewriter.widgets.pitch import PitchWidget
-from imagewriter.widgets.quality import QualityWidget
-from imagewriter.widgets.units import DistanceWidget
+from imagewriter.widgets.base.character import LanguageWidget
+from imagewriter.widgets.base.pitch import PitchWidget
+from imagewriter.widgets.base.quality import QualityWidget
+from imagewriter.widgets.base.units import DistanceWidget
+from imagewriter.widgets.toolkit import Label
 
 
 class LeftMarginWidget(DistanceWidget):
     def __init__(self: Self, client: Client) -> None:
+        self._client = client
         settings = client.settings
-        self._settings = settings
+
         super().__init__(settings.left_margin, Inch(8), self._step(settings.pitch))
         self.layout.width = "50%"
 
@@ -39,9 +40,9 @@ class LeftMarginWidget(DistanceWidget):
 
 
 class PageLengthWidget(DistanceWidget):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
         super().__init__(
-            settings.page_length,
+            client.settings.page_length,
             Inch(9999 / VERTICAL_RESOLUTION),
             Inch(1 / VERTICAL_RESOLUTION),
         )
@@ -57,7 +58,8 @@ class PageLengthWidget(DistanceWidget):
 
 
 class SlashedZeroWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
         value = "Slashed" if settings.slashed_zero else "Unslashed"
 
         super().__init__(
@@ -76,7 +78,9 @@ class SlashedZeroWidget(widgets.Dropdown):
 
 
 class DistanceBetweenLinesWidget(DistanceWidget):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         super().__init__(
             settings.distance_between_lines,
             Inch(99 / VERTICAL_RESOLUTION),
@@ -93,7 +97,9 @@ class DistanceBetweenLinesWidget(DistanceWidget):
 
 
 class LinesPerInchWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "8" if settings.lines_per_inch > 7 else "6"
 
         super().__init__(
@@ -111,9 +117,9 @@ class LinesPerInchWidget(widgets.Dropdown):
 
 
 class LineSpacingWidget(widgets.HBox):
-    def __init__(self: Self, settings: Settings) -> None:
-        self._distance_between_lines_widget = DistanceBetweenLinesWidget(settings)
-        self._lines_per_inch_widget = LinesPerInchWidget(settings)
+    def __init__(self: Self, client: Client) -> None:
+        self._distance_between_lines_widget = DistanceBetweenLinesWidget(client)
+        self._lines_per_inch_widget = LinesPerInchWidget(client)
 
         self._selector_widget = widgets.Dropdown(
             options=["Dist bt Lines", "Lines per In"],
@@ -169,7 +175,9 @@ class LineSpacingWidget(widgets.HBox):
 
 
 class LFWhenLineFullWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Yes" if settings.lf_when_line_full else "No"
         super().__init__(
             options=[
@@ -191,7 +199,9 @@ class LFWhenLineFullWidget(widgets.Dropdown):
 
 
 class AutoLFAfterCRWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Yes" if settings.auto_lf_after_cr else "No"
         super().__init__(
             options=["Yes", "No"],
@@ -210,7 +220,9 @@ class AutoLFAfterCRWidget(widgets.Dropdown):
 
 
 class CRInsertionWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Yes" if settings.cr_insertion else "No"
         super().__init__(
             options=["Yes", "No"],
@@ -229,7 +241,9 @@ class CRInsertionWidget(widgets.Dropdown):
 
 
 class PerforationSkipWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Yes" if settings.perforation_skip else "No"
         super().__init__(
             options=["Yes", "No"],
@@ -247,7 +261,9 @@ class PerforationSkipWidget(widgets.Dropdown):
 
 
 class PaperOutSensorWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Enabled" if settings.paper_out_sensor else "Disabled"
 
         super().__init__(
@@ -270,7 +286,9 @@ class PaperOutSensorWidget(widgets.Dropdown):
 
 
 class PrintCommandsWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = (
             "CR, LF and FF"
             if settings.print_commands == PrintCommands.CR_LF_AND_FF
@@ -302,7 +320,9 @@ class PrintCommandsWidget(widgets.Dropdown):
 
 
 class SoftwareSelectResponseWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Enabled" if settings.software_select_response else "Disabled"
 
         super().__init__(
@@ -325,7 +345,9 @@ class SoftwareSelectResponseWidget(widgets.Dropdown):
 
 
 class IncludeEighthDataBitWidget(widgets.Dropdown):
-    def __init__(self: Self, settings: Settings) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
         value = "Included" if settings.include_eighth_data_bit else "Ignored"
 
         super().__init__(
@@ -381,33 +403,30 @@ class SettingsWidget(widgets.VBox):
 
         self._left_margin_widget = LeftMarginWidget(client)
 
-        self._page_length_widget = PageLengthWidget(self._settings)
+        self._page_length_widget = PageLengthWidget(client)
 
-        self._language_widget = LanguageWidget(self._settings.language)
+        self._language_widget = LanguageWidget(client)
 
-        self._slashed_zero_widget = SlashedZeroWidget(self._settings)
+        self._slashed_zero_widget = SlashedZeroWidget(client)
 
-        self._pitch_widget = PitchWidget(self._settings.pitch)
+        self._pitch_widget = PitchWidget(client)
 
         # TODO: tab stops
 
-        self._line_spacing_widget = LineSpacingWidget(self._settings)
+        self._line_spacing_widget = LineSpacingWidget(client)
 
         self._line_spacing_widget.layout.width = "75%"
 
-        self._lf_when_line_full_widget = LFWhenLineFullWidget(self._settings)
-        self._auto_lf_after_cr_widget = AutoLFAfterCRWidget(self._settings)
-        self._cr_insertion_widget = CRInsertionWidget(self._settings)
-        self._perforation_skip_widget = PerforationSkipWidget(self._settings)
-        self._paper_out_sensor_widget = PaperOutSensorWidget(self._settings)
-        self._print_commands_widget = PrintCommandsWidget(self._settings)
-        self._quality_widget = QualityWidget(self._settings.quality)
-        self._software_select_response_widget = SoftwareSelectResponseWidget(
-            self._settings
-        )
-        self._include_eighth_data_bit_widget = IncludeEighthDataBitWidget(
-            self._settings
-        )
+        self._lf_when_line_full_widget = LFWhenLineFullWidget(client)
+        self._auto_lf_after_cr_widget = AutoLFAfterCRWidget(client)
+        self._cr_insertion_widget = CRInsertionWidget(client)
+        self._perforation_skip_widget = PerforationSkipWidget(client)
+        self._paper_out_sensor_widget = PaperOutSensorWidget(client)
+        self._print_commands_widget = PrintCommandsWidget(client)
+
+        self._quality_widget = QualityWidget(client)
+        self._software_select_response_widget = SoftwareSelectResponseWidget(client)
+        self._include_eighth_data_bit_widget = IncludeEighthDataBitWidget(client)
 
         self._apply_button = ApplyButtonWidget()
         self._apply_status = ApplyStatusWidget()

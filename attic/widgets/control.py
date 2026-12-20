@@ -1,19 +1,19 @@
 from typing import Self
 
 import ipywidgets as widgets  # type: ignore
+from imagewriter.widgets.activity import ActivityWidget
+from imagewriter.widgets.form_feed import TopOfFormWidget
+from imagewriter.widgets.serial import SerialWidget
+from imagewriter.widgets.settings import SettingsWidget
+from imagewriter.widgets.switch import DIPSwitchWidget
+from imagewriter.widgets.test import TestWidget
 
 from imagewriter.base.settings import Settings
 from imagewriter.client import Client
 from imagewriter.connection import Connection
 from imagewriter.container import Container
 from imagewriter.serial import Serial
-from imagewriter.widgets.activity import ActivityWidget
 from imagewriter.widgets.base import header
-from imagewriter.widgets.form_feed import TopOfFormWidget
-from imagewriter.widgets.serial import SerialWidget
-from imagewriter.widgets.settings import SettingsWidget
-from imagewriter.widgets.switch import DIPSwitchWidget
-from imagewriter.widgets.test import TestWidget
 
 
 class ControlPanel(widgets.Tab):
