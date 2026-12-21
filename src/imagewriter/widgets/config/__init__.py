@@ -60,8 +60,6 @@ class ConfigCallback(Protocol):
 
 class ConfigWidget(widgets.VBox):
     def __init__(self: Self, client: Client) -> None:
-        # TODO: ConfigPathWidget
-
         # Current settings may include things not in the config
         self._settings = client.settings
 
@@ -150,6 +148,7 @@ class ConfigWidget(widgets.VBox):
 
     @property
     def settings(self: Self) -> Settings:
+        # TODO: Rewrite
         self._settings.left_margin = self._left_margin_widget.left_margin
         self._settings.page_length = self._page_length_widget.page_length
         self._settings.language = self._language_widget.language
@@ -178,6 +177,7 @@ class ConfigWidget(widgets.VBox):
 
     @settings.setter
     def settings(self: Self, settings: Settings) -> None:
+        # TODO: Rewrite
         self._settings = settings
 
         self._left_margin_widget.left_margin = settings.left_margin

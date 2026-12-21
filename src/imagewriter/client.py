@@ -9,8 +9,8 @@ from imagewriter.test import TestPage
 
 
 class Client:
-    def __init__(self: Self, container: Container) -> None:
-        self.container = container
+    def __init__(self: Self) -> None:
+        self.container = Container()
         self._connection: Connection | None = None
 
     @property

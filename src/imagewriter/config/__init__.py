@@ -19,7 +19,7 @@ from imagewriter.base.switch import (
 from imagewriter.base.units import Distance
 from imagewriter.config.error import ConfigValueError, ErrorInfo
 from imagewriter.config.field_ import F
-from imagewriter.config.log import log_extra_fields, log_file_not_found, logger
+from imagewriter.config.log import log_extra_fields, log_file_not_found
 from imagewriter.config.map import (
     DIPSwitchMapper,
     DistanceBetweenLinesMapper,
@@ -51,8 +51,6 @@ def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
         if path.exists():
             return path
         continue
-
-    log_file_not_found()
 
     return DEFAULT_CONFIG_FILE_PATH
 
@@ -137,8 +135,8 @@ class Config:
             with open(str(path), "r") as f:
                 config = yaml.load(f, Loader=yaml.Loader)
             return cls._from_yaml(config)
-        except FileNotFoundError as exc:
-            logger.debug(exc, path=path)
+        except FileNotFoundError:
+            log_file_not_found()
         return cls()
 
     @classmethod
