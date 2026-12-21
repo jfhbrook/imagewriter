@@ -74,40 +74,30 @@ class Config:
     """
 
     port: str = field(default_factory=default_port)
-    include_eighth_data_bit: bool | None = field(
-        default=True, metadata={"setting": True}
-    )
 
     dip_switches: DIPSwitches = field(
         default_factory=DIPSwitches.defaults, metadata={"mapper": DIPSwitchMapper()}
     )
 
-    language: Language | None = field(
-        default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
-    )
-    software_select_response: bool | None = field(
-        default=None, metadata={"setting": True}
-    )
-    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
-    print_commands: PrintCommands | None = field(
-        default=PrintCommands.CR_LF_AND_FF,
-        metadata={"setting": True, "mapper": PrintCommandsMapper()},
-    )
-    auto_lf_after_cr: bool | None = field(default=False, metadata={"setting": True})
-    slashed_zero: bool = field(default=False, metadata={"setting": True})
-    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
-
+    # Page Settings
     left_margin: Distance | None = field(
         default=None, metadata={"setting": True, "mapper": DistanceMapper()}
     )
     page_length: Distance | None = field(
         default=None, metadata={"setting": True, "mapper": DistanceMapper()}
     )
+    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
+    tab_stops: list[Distance] | None = field(
+        default_factory=list, metadata={"setting": True, "mapper": TabStopsMapper()}
+    )
+
+    # Formatting
     pitch: Pitch | None = field(
         default=None, metadata={"setting": True, "mapper": EnumMapper(Pitch)}
     )
-    tab_stops: list[Distance] | None = field(
-        default_factory=list, metadata={"setting": True, "mapper": TabStopsMapper()}
+    quality: Quality | None = field(
+        default=Quality.NEAR_LETTER_QUALITY,
+        metadata={"setting": True, "mapper": QualityMapper()},
     )
     distance_between_lines: Distance | None = field(
         default=None, metadata={"setting": True, "mapper": DistanceBetweenLinesMapper()}
@@ -115,13 +105,27 @@ class Config:
     lines_per_inch: LinesPerInch | None = field(
         default=None, metadata={"mapper": LinesPerInchMapper()}
     )
+    slashed_zero: bool = field(default=False, metadata={"setting": True})
+    emoji_codes: bool | None = field(default=True, metadata={"setting": True})
+
+    # Advanced
+    language: Language | None = field(
+        default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
+    )
+    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
+    auto_lf_after_cr: bool | None = field(default=False, metadata={"setting": True})
     cr_insertion: bool | None = field(default=None, metadata={"setting": True})
     paper_out_sensor: bool | None = field(default=None, metadata={"setting": True})
-    quality: Quality | None = field(
-        default=Quality.NEAR_LETTER_QUALITY,
-        metadata={"setting": True, "mapper": QualityMapper()},
+    print_commands: PrintCommands | None = field(
+        default=PrintCommands.CR_LF_AND_FF,
+        metadata={"setting": True, "mapper": PrintCommandsMapper()},
     )
-    emoji_codes: bool | None = field(default=True, metadata={"setting": True})
+    software_select_response: bool | None = field(
+        default=None, metadata={"setting": True}
+    )
+    include_eighth_data_bit: bool | None = field(
+        default=True, metadata={"setting": True}
+    )
 
     @classmethod
     def load(cls: type[Self], path: Path) -> Self:
