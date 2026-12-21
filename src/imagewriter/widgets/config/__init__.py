@@ -63,9 +63,6 @@ class ConfigWidget(widgets.VBox):
         # Current settings may include things not in the config
         self._settings = client.settings
 
-        # Path
-        self._path_widget = ConfigPathWidget()
-
         # Serial settings
         self._port_widget = PortWidget(client)
         self._include_eighth_data_bit_widget = IncludeEighthDataBitWidget(client)
@@ -95,48 +92,71 @@ class ConfigWidget(widgets.VBox):
         self._quality_widget = QualityWidget(client)
         self._emoji_codes_widget = EmojiCodesWidget(client)
 
+        # Path
+        self._path_widget = ConfigPathWidget()
+
         self._apply_button = ApplyButtonWidget()
         self._apply_status = ApplyStatusWidget()
 
         super().__init__(
             [
+                widgets.Accordion(
+                    titles=("Common Settings", "Advanced Settings"),
+                    selected_index=0,
+                    children=[
+                        # TODO: Right justify labels
+                        widgets.VBox(
+                            [
+                                Label("Page Settings"),
+                                widgets.HBox(
+                                    [
+                                        widgets.VBox(
+                                            [
+                                                widgets.Label("Left Margin:"),
+                                                widgets.Label("Page Length:"),
+                                                widgets.Label("Perf Skip:"),
+                                            ]
+                                        ),
+                                        widgets.VBox(
+                                            [
+                                                self._left_margin_widget,
+                                                self._page_length_widget,
+                                                self._perforation_skip_widget,
+                                            ]
+                                        ),
+                                    ]
+                                ),
+                                Label("Formatting"),
+                                widgets.VBox(
+                                    [
+                                        self._language_widget,
+                                        self._pitch_widget,
+                                        self._quality_widget,
+                                        self._slashed_zero_widget,
+                                        widgets.HBox(
+                                            [
+                                                widgets.Label("Line Spacing:"),
+                                                self._line_spacing_widget,
+                                            ]
+                                        ),
+                                    ]
+                                ),
+                            ]
+                        ),
+                        widgets.VBox(
+                            [
+                                self._lf_when_line_full_widget,
+                                self._auto_lf_after_cr_widget,
+                                self._cr_insertion_widget,
+                                self._paper_out_sensor_widget,
+                                self._print_commands_widget,
+                                self._software_select_response_widget,
+                                self._include_eighth_data_bit_widget,
+                            ]
+                        ),
+                    ],
+                ),
                 self._path_widget,
-                Label("Page Settings"),
-                # TODO: Right justify labels
-                widgets.HBox(
-                    [
-                        widgets.VBox(
-                            [
-                                widgets.Label("Left Margin:"),
-                                widgets.Label("Page Length:"),
-                                widgets.Label("Perf Skip:"),
-                            ]
-                        ),
-                        widgets.VBox(
-                            [
-                                self._left_margin_widget,
-                                self._page_length_widget,
-                                self._perforation_skip_widget,
-                            ]
-                        ),
-                    ]
-                ),
-                Label("Formatting"),
-                self._language_widget,
-                self._pitch_widget,
-                self._quality_widget,
-                self._slashed_zero_widget,
-                widgets.HBox(
-                    [widgets.Label("Line Spacing:"), self._line_spacing_widget]
-                ),
-                Label("Advanced Settings"),
-                self._lf_when_line_full_widget,
-                self._auto_lf_after_cr_widget,
-                self._cr_insertion_widget,
-                self._paper_out_sensor_widget,
-                self._print_commands_widget,
-                self._software_select_response_widget,
-                self._include_eighth_data_bit_widget,
                 widgets.HBox(
                     [
                         self._apply_button,
