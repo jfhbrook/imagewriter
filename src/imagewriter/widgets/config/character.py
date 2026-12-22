@@ -4,28 +4,30 @@ import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.character import Language
 from imagewriter.client import Client
-from imagewriter.widgets.toolkit import EnabledWidget
+from imagewriter.widgets.toolkit import EnabledWidget, Label
 
 LANGUAGES: dict[str, Language] = {language.value: language for language in Language}
 
 
-class LanguageWidget(widgets.Dropdown):
+class LanguageWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
-        super().__init__(
+
+        self._widget = widgets.Dropdown(
             options=list(LANGUAGES.keys()),
             value=client.settings.language.value,
-            description="Language:",
             disabled=False,
         )
 
+        super().__init__([Label("Language:"), self._widget])
+
     @property
     def language(self: Self) -> Language:
-        value: str = self.value if self.value else "American"
+        value: str = self._widget.value if self._widget.value else "American"
         return LANGUAGES[value]
 
     @language.setter
     def language(self: Self, language: Language) -> None:
-        self.value = language.value
+        self._widget.value = language.value
 
 
 class EmojiCodesWidget(EnabledWidget):
@@ -35,11 +37,3 @@ class EmojiCodesWidget(EnabledWidget):
         super().__init__(description="Emoji Codes:")
 
         self.enabled = settings.emoji_codes
-
-    @property
-    def emoji_codes(self: Self) -> bool:
-        return self.value == "Enabled"
-
-    @emoji_codes.setter
-    def emoji_codes(self: Self, emoji_codes: bool) -> None:
-        self.value = "Enabled" if emoji_codes else "Disabled"

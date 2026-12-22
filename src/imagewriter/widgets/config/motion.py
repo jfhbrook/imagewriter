@@ -5,7 +5,7 @@ import ipywidgets as widgets  # type: ignore
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.widgets.base.units import DistanceWidget
-from imagewriter.widgets.toolkit import YesNoWidget
+from imagewriter.widgets.toolkit import Label, YesNoWidget
 
 
 class DistanceBetweenLinesWidget(DistanceWidget):
@@ -74,9 +74,7 @@ class LineSpacingWidget(widgets.HBox):
             selected_index=0,
         )
 
-        super().__init__(
-            [widgets.Label("Line Spacing:"), self._selector_widget, self._stack]
-        )
+        super().__init__([Label("Line Spacing:"), self._selector_widget, self._stack])
 
         self._selector_widget.observe(self._select, names="value")
 
@@ -124,7 +122,7 @@ class LFWhenLineFullWidget(YesNoWidget):
         settings = client.settings
 
         super().__init__(
-            description="Line Feed when Line Full:",
+            description="LF when Line Full:",
         )
 
         self.yes_no = settings.lf_when_line_full
@@ -135,7 +133,7 @@ class AutoLFAfterCRWidget(YesNoWidget):
         settings = client.settings
 
         super().__init__(
-            description="Line Feed after Carriage Return:",
+            description="Automatic LF after CR:",
         )
 
         self.yes_no = settings.auto_lf_after_cr
@@ -146,7 +144,7 @@ class CRInsertionWidget(YesNoWidget):
         settings = client.settings
 
         super().__init__(
-            description="Carriage Return Insertion:",
+            description="CR Insertion:",
         )
 
         self.yes_no = settings.cr_insertion

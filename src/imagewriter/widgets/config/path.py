@@ -9,7 +9,9 @@ from imagewriter.config.path import DEFAULT_CONFIG_FILE_PATH, eligible_config_pa
 
 
 def _eligible_paths(env: Mapping[str, str] = os.environ) -> list[str]:
-    return [str(p) for p in eligible_config_paths(env)]
+    return [
+        str(p) for p in eligible_config_paths(env) if p.exists() or p.suffix == ".yaml"
+    ]
 
 
 def _selected_path(paths: list[str]) -> str:
@@ -31,8 +33,9 @@ class ConfigPathWidget(widgets.Dropdown):
         super().__init__(
             options=paths,
             value=_selected_path(paths),
-            description="Config File Path:",
+            description="Config File:",
             disabled=False,
+            layout=widgets.Layout(width="600px"),
         )
 
     @property

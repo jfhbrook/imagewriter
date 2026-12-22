@@ -13,6 +13,7 @@ from imagewriter.widgets.config.paper import PaperOutSensorWidget
 from imagewriter.widgets.config.print import PrintCommandsWidget
 from imagewriter.widgets.config.select import SoftwareSelectResponseWidget
 from imagewriter.widgets.config.serial import IncludeEighthDataBitWidget
+from imagewriter.widgets.toolkit import header
 
 
 class AdvancedConfigWidget(widgets.VBox):
@@ -30,12 +31,17 @@ class AdvancedConfigWidget(widgets.VBox):
 
         super().__init__(
             [
+                header("Connection"),
+                self._include_eighth_data_bit_widget,
+                header("Text and Encoding"),
+                self._language_widget,
+                header("Motion"),
                 self._lf_when_line_full_widget,
                 self._auto_lf_after_cr_widget,
                 self._cr_insertion_widget,
+                header("Hardware State"),
                 self._print_commands_widget,
                 self._paper_out_sensor_widget,
                 self._software_select_response_widget,
-                self._include_eighth_data_bit_widget,
             ]
         )

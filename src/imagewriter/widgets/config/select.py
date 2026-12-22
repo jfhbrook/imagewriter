@@ -8,6 +8,6 @@ class SoftwareSelectResponseWidget(EnabledWidget):
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        super().__init__(description="SW Select:")
+        super().__init__(description="Sofware Select Response:")
 
         self.enabled = settings.software_select_response

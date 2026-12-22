@@ -6,6 +6,7 @@ from imagewriter.base.pitch import Pitch
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.widgets.base.units import DistanceWidget
+from imagewriter.widgets.toolkit import Label
 
 
 class LeftMarginWidget(widgets.HBox):
@@ -17,8 +18,7 @@ class LeftMarginWidget(widgets.HBox):
             settings.left_margin, Inch(8), self._step(settings.pitch)
         )
 
-        super().__init__([widgets.Label("Left Margin:"), self._widget])
-        # self.layout.width = "50%"
+        super().__init__([Label("Left Margin:"), self._widget])
 
     def _step(self: Self, pitch: Pitch) -> Distance:
         return Inch(1 / pitch.characters_per_inch)
@@ -44,8 +44,7 @@ class PageLengthWidget(widgets.HBox):
             Inch(1 / VERTICAL_RESOLUTION),
         )
 
-        super().__init__([widgets.Label("Page Length:"), self._widget])
-        # self.layout.width = "50%"
+        super().__init__([Label("Page Length:"), self._widget])
 
     @property
     def page_length(self: Self) -> Distance:

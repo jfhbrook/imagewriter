@@ -4,42 +4,49 @@ import ipywidgets as widgets  # type: ignore
 from serial.tools.list_ports import comports
 
 from imagewriter.client import Client
+from imagewriter.widgets.toolkit import Label
 
 
-class PortWidget(widgets.Dropdown):
+class PortWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
         ports: list[str] = [port.device for port in comports()]
 
-        super().__init__(
-            options=ports, value=client.port, description="Serial Port:", disabled=False
+        self._widget = widgets.Dropdown(
+            options=ports,
+            value=client.port,
+            disabled=False,
+            layout=widgets.Layout(width="200px"),
         )
+
+        super().__init__([Label("Serial Port:"), self._widget])
 
     @property
     def port(self: Self) -> str:
-        assert isinstance(self.value, str)
-        return self.value
+        assert isinstance(self._widget.value, str)
+        return self._widget.value
 
     @port.setter
     def port(self: Self, port: str) -> None:
-        self.value = port
+        self._widget.value = port
 
 
-class IncludeEighthDataBitWidget(widgets.Dropdown):
+class IncludeEighthDataBitWidget(widgets.HBox):
+    INCLUDED = "Included"
+    IGNORED = "Ignored"
+
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        value = "Included" if settings.include_eighth_data_bit else "Ignored"
+        self._widget = widgets.Dropdown(options=[self.IGNORED, self.INCLUDED])
 
-        super().__init__(
-            options=["Ignored", "Included"],
-            value=value,
-            description="8th bit:",
-        )
+        super().__init__([Label("Include eighth data bit:"), self._widget])
+
+        self.included = settings.include_eighth_data_bit
 
     @property
-    def include_eighth_data_bit(self: Self) -> bool:
-        return self.value == "Included"
+    def included(self: Self) -> bool:
+        return self._widget.value == self.INCLUDED
 
-    @include_eighth_data_bit.setter
-    def include_eighth_data_bit(self: Self, include_eighth_data_bit: bool) -> None:
-        self.value = "Included" if include_eighth_data_bit else "Ignored"
+    @included.setter
+    def included(self: Self, value: bool) -> None:
+        self._widget.value = self.INCLUDED if value else self.IGNORED
