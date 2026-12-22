@@ -20,7 +20,6 @@ UNIT_CLASSES: dict[str, type[Distance]] = {
 }
 
 
-# TODO: Width styling
 class UnitClassWidget(widgets.Dropdown):
     def __init__(self: Self, distance: Distance) -> None:
         super().__init__(
@@ -28,6 +27,7 @@ class UnitClassWidget(widgets.Dropdown):
             value=UNIT_NAMES[distance.__class__],
             description="",
             disabled=False,
+            layout=widgets.Layout(width="100px"),
         )
 
     @property
@@ -56,7 +56,6 @@ UNIT_VALUES: dict[type[Distance], Callable[[Distance], float]] = {
 }
 
 
-# TODO: width styling
 class UnitValueWidget(widgets.BoundedFloatText):
     def __init__(self: Self, start: Distance, max: Distance, step: Distance) -> None:
         self.cls = start.__class__
@@ -70,6 +69,7 @@ class UnitValueWidget(widgets.BoundedFloatText):
             step=self._step_value(self.cls),
             description="",
             disabled=False,
+            layout=widgets.Layout(width="100px"),
         )
 
     def _start_value(self: Self, distance: Distance) -> float:

@@ -1,30 +1,13 @@
 from typing import Self
 
-import ipywidgets as widgets  # type: ignore
-
 from imagewriter.client import Client
+from imagewriter.widgets.toolkit import EnabledWidget
 
 
-class PaperOutSensorWidget(widgets.Dropdown):
+class PaperOutSensorWidget(EnabledWidget):
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        value = "Enabled" if settings.paper_out_sensor else "Disabled"
+        super().__init__(description="Paper Sensor:")
 
-        super().__init__(
-            options=[
-                "Disabled",
-                "Enabled",
-            ],
-            value=value,
-            description="Paper Sensor:",
-            disabled=False,
-        )
-
-    @property
-    def paper_out_sensor(self: Self) -> bool:
-        return self.value == "Enabled"
-
-    @paper_out_sensor.setter
-    def paper_out_sensor(self: Self, paper_out_sensor: bool) -> None:
-        self.value = "Enabled" if paper_out_sensor else "Disabled"
+        self.enabled = settings.paper_out_sensor

@@ -13,16 +13,20 @@ from imagewriter.widgets.config.motion import (
 from imagewriter.widgets.config.pitch import PitchWidget
 from imagewriter.widgets.config.quality import QualityWidget
 from imagewriter.widgets.config.serial import PortWidget
-from imagewriter.widgets.toolkit import Label
+from imagewriter.widgets.toolkit import header
 
 
 class ConnectionConfigWidget(widgets.VBox):
+    """
+    Configure connection info
+    """
+
     def __init__(self: Self, client: Client) -> None:
         self.client = client
 
         self._port_widget = PortWidget(client)
 
-        super().__init__([Label("Connection"), self._port_widget])
+        super().__init__([header("Connection"), self._port_widget])
 
 
 class LayoutConfigWidget(widgets.VBox):
@@ -36,23 +40,12 @@ class LayoutConfigWidget(widgets.VBox):
 
         super().__init__(
             [
-                Label("Layout"),
-                widgets.HBox(
+                header("Layout"),
+                widgets.VBox(
                     [
-                        widgets.VBox(
-                            [
-                                widgets.Label("Left Margin:"),
-                                widgets.Label("Page Length:"),
-                                widgets.Label("Perf Skip:"),
-                            ]
-                        ),
-                        widgets.VBox(
-                            [
-                                self._left_margin_widget,
-                                self._page_length_widget,
-                                self._perforation_skip_widget,
-                            ]
-                        ),
+                        self._left_margin_widget,
+                        self._page_length_widget,
+                        self._perforation_skip_widget,
                     ]
                 ),
             ]
@@ -74,18 +67,13 @@ class FormattingConfigWidget(widgets.VBox):
 
         super().__init__(
             [
-                Label("Formatting"),
+                header("Formatting"),
                 widgets.VBox(
                     [
                         self._pitch_widget,
                         self._quality_widget,
                         self._slashed_zero_widget,
-                        widgets.HBox(
-                            [
-                                widgets.Label("Line Spacing:"),
-                                self._line_spacing_widget,
-                            ]
-                        ),
+                        self._line_spacing_widget,
                     ]
                 ),
             ]

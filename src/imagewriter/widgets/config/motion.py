@@ -5,6 +5,7 @@ import ipywidgets as widgets  # type: ignore
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.widgets.base.units import DistanceWidget
+from imagewriter.widgets.toolkit import YesNoWidget
 
 
 class DistanceBetweenLinesWidget(DistanceWidget):
@@ -33,7 +34,11 @@ class LinesPerInchWidget(widgets.Dropdown):
         value = "8" if settings.lines_per_inch > 7 else "6"
 
         super().__init__(
-            options=["6", "8"], value=value, description="", disabled=False
+            options=["6", "8"],
+            value=value,
+            description="",
+            disabled=False,
+            layout=widgets.Layout(width="100px"),
         )
 
     @property
@@ -47,14 +52,18 @@ class LinesPerInchWidget(widgets.Dropdown):
 
 
 class LineSpacingWidget(widgets.HBox):
+    DISTANCE_BETWEEN_LINES = "Distance between Lines"
+    LINES_PER_INCH = "Lines per Inch"
+
     def __init__(self: Self, client: Client) -> None:
         self._distance_between_lines_widget = DistanceBetweenLinesWidget(client)
         self._lines_per_inch_widget = LinesPerInchWidget(client)
 
         self._selector_widget = widgets.Dropdown(
-            options=["Dist bt Lines", "Lines per In"],
-            value="Dist bt Lines",
+            options=[self.DISTANCE_BETWEEN_LINES, self.LINES_PER_INCH],
+            value=self.DISTANCE_BETWEEN_LINES,
             description="",
+            layout=widgets.Layout(width="200px"),
         )
 
         self._stack = widgets.Stack(
@@ -65,12 +74,14 @@ class LineSpacingWidget(widgets.HBox):
             selected_index=0,
         )
 
-        super().__init__([self._selector_widget, self._stack])
+        super().__init__(
+            [widgets.Label("Line Spacing:"), self._selector_widget, self._stack]
+        )
 
         self._selector_widget.observe(self._select, names="value")
 
     def _select(self: Self, change: str) -> None:
-        if self._selector_widget.value == "Dist bt Lines":
+        if self._selector_widget.value == self.DISTANCE_BETWEEN_LINES:
             self._stack.selected_index = 0
         else:
             self._stack.selected_index = 1
@@ -79,6 +90,7 @@ class LineSpacingWidget(widgets.HBox):
     def distance_between_lines(self: Self) -> Distance:
         if self._stack.selected_index == 0:
             return self._distance_between_lines_widget.distance_between_lines
+        # TODO: Push into main
         return Inch(1 / self._lines_per_inch_widget.lines_per_inch)
 
     @distance_between_lines.setter
@@ -86,6 +98,7 @@ class LineSpacingWidget(widgets.HBox):
         self._distance_between_lines_widget.distance_between_lines = (
             distance_between_lines
         )
+        # TODO: push into main
         self._lines_per_inch_widget.lines_per_inch = int(
             72 / distance_between_lines.points
         )
@@ -93,6 +106,7 @@ class LineSpacingWidget(widgets.HBox):
     @property
     def lines_per_inch(self: Self) -> float:
         if self._stack.selected_index == 0:
+            # TODO: push into main
             return (
                 72 / self._distance_between_lines_widget.distance_between_lines.points
             )
@@ -100,91 +114,48 @@ class LineSpacingWidget(widgets.HBox):
 
     @lines_per_inch.setter
     def lines_per_inch(self: Self, lines_per_inch: int) -> None:
+        # TODO: push into main
         self._lines_per_inch_widget.lines_per_inch = lines_per_inch
         self._distance_between_lines = Inch(1 / lines_per_inch)
 
 
-class LFWhenLineFullWidget(widgets.Dropdown):
+class LFWhenLineFullWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        value = "Yes" if settings.lf_when_line_full else "No"
         super().__init__(
-            options=[
-                "No",
-                "Yes",
-            ],
-            value=value,
-            description="LF when full:",
-            disabled=False,
+            description="Line Feed when Line Full:",
         )
 
-    @property
-    def lf_when_line_full(self: Self) -> bool:
-        return self.value == "Yes"
-
-    @lf_when_line_full.setter
-    def lf_when_line_full(self: Self, lf_when_line_full: bool) -> None:
-        self.value = "Yes" if lf_when_line_full else "No"
+        self.yes_no = settings.lf_when_line_full
 
 
-class AutoLFAfterCRWidget(widgets.Dropdown):
+class AutoLFAfterCRWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        value = "Yes" if settings.auto_lf_after_cr else "No"
         super().__init__(
-            options=["Yes", "No"],
-            value=value,
-            description="LF after CR:",
-            disabled=False,
+            description="Line Feed after Carriage Return:",
         )
 
-    @property
-    def auto_lf_after_cr(self: Self) -> bool:
-        return self.value == "Yes"
-
-    @auto_lf_after_cr.setter
-    def auto_lf_after_cr(self: Self, auto_lf_after_cr: bool) -> None:
-        self.value = "Yes" if auto_lf_after_cr else "No"
+        self.yes_no = settings.auto_lf_after_cr
 
 
-class CRInsertionWidget(widgets.Dropdown):
+class CRInsertionWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        value = "Yes" if settings.cr_insertion else "No"
         super().__init__(
-            options=["Yes", "No"],
-            value=value,
-            description="CR Insert:",
-            disabled=False,
+            description="Carriage Return Insertion:",
         )
 
-    @property
-    def cr_insertion(self: Self) -> bool:
-        return self.value == "Yes"
-
-    @cr_insertion.setter
-    def cr_insertion(self: Self, cr_insertion: bool) -> None:
-        self.value = "Yes" if cr_insertion else "No"
+        self.yes_no = settings.cr_insertion
 
 
-class PerforationSkipWidget(widgets.Dropdown):
+class PerforationSkipWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
         settings = client.settings
 
-        value = "Yes" if settings.perforation_skip else "No"
-        super().__init__(
-            options=["Yes", "No"],
-            value=value,
-            description="",
-        )
+        super().__init__(description="Perforation Skip:")
 
-    @property
-    def perforation_skip(self: Self) -> bool:
-        return self.value == "Yes"
-
-    @perforation_skip.setter
-    def perforation_skip(self: Self, perforation_skip: bool) -> None:
-        self.value = "Yes" if perforation_skip else "No"
+        self.yes_no = settings.perforation_skip

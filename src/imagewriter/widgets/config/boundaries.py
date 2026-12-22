@@ -1,18 +1,24 @@
 from typing import Self
 
+import ipywidgets as widgets  # type: ignore
+
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.widgets.base.units import DistanceWidget
 
 
-class LeftMarginWidget(DistanceWidget):
+class LeftMarginWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
         self._client = client
         settings = client.settings
 
-        super().__init__(settings.left_margin, Inch(8), self._step(settings.pitch))
-        self.layout.width = "50%"
+        self._widget = DistanceWidget(
+            settings.left_margin, Inch(8), self._step(settings.pitch)
+        )
+
+        super().__init__([widgets.Label("Left Margin:"), self._widget])
+        # self.layout.width = "50%"
 
     def _step(self: Self, pitch: Pitch) -> Distance:
         return Inch(1 / pitch.characters_per_inch)
@@ -22,26 +28,29 @@ class LeftMarginWidget(DistanceWidget):
 
     @property
     def left_margin(self: Self) -> Distance:
-        return self.distance
+        return self._widget.distance
 
     @left_margin.setter
     def left_margin(self: Self, left_margin: Distance) -> None:
-        self.distance = left_margin
+        self._widget.distance = left_margin
 
 
-class PageLengthWidget(DistanceWidget):
+class PageLengthWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
-        super().__init__(
+
+        self._widget = DistanceWidget(
             client.settings.page_length,
             Inch(9999 / VERTICAL_RESOLUTION),
             Inch(1 / VERTICAL_RESOLUTION),
         )
-        self.layout.width = "50%"
+
+        super().__init__([widgets.Label("Page Length:"), self._widget])
+        # self.layout.width = "50%"
 
     @property
     def page_length(self: Self) -> Distance:
-        return self.distance
+        return self._widget.distance
 
     @page_length.setter
     def page_length(self: Self, page_length: Distance) -> None:
-        self.distance = page_length
+        self._widget.distance = page_length
