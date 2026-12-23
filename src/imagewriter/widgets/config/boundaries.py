@@ -1,4 +1,4 @@
-from typing import Self
+from typing import Any, Self
 
 import ipywidgets as widgets  # type: ignore
 
@@ -36,20 +36,65 @@ class LeftMarginWidget(widgets.HBox):
 
 
 class PageLengthWidget(widgets.HBox):
-    def __init__(self: Self, client: Client) -> None:
+    ELEVEN = "11 in"
+    TWELVE = "12 in"
+    CUSTOM = "Custom"
 
-        self._widget = DistanceWidget(
-            client.settings.page_length,
-            Inch(9999 / VERTICAL_RESOLUTION),
-            Inch(1 / VERTICAL_RESOLUTION),
+    def __init__(self: Self, client: Client) -> None:
+        settings = client.settings
+
+        self._custom = False
+
+        value: Distance = (
+            settings.page_length if settings.page_length is not None else Inch(11)
         )
 
-        super().__init__([Label("Page Length:"), self._widget])
+        self._selector_widget = widgets.Dropdown(
+            options=[self.ELEVEN, self.TWELVE, self.CUSTOM],
+            value=self._selector(value),
+            description="",
+            layout=widgets.Layout(width="100px"),
+        )
+
+        self._distance_widget = DistanceWidget(
+            value,
+            Inch(9999 / VERTICAL_RESOLUTION),
+            Inch(1 / VERTICAL_RESOLUTION),
+            layout=widgets.Layout(display="none"),
+        )
+
+        self._selector_widget.observe(self._on_select, names="value")
+
+        super().__init__(
+            [Label("Page Length:"), self._selector_widget, self._distance_widget]
+        )
+
+    @classmethod
+    def _selector(cls: type[Self], value: Distance) -> str:
+        if value == Inch(11):
+            return cls.ELEVEN
+        elif value == Inch(12):
+            return cls.TWELVE
+        return cls.CUSTOM
 
     @property
     def page_length(self: Self) -> Distance:
-        return self._widget.distance
+        value = self._selector_widget.value
+        if value == self.ELEVEN:
+            return Inch(11)
+
+        if value == self.TWELVE:
+            return Inch(12)
+
+        return self._distance_widget.distance
 
     @page_length.setter
-    def page_length(self: Self, page_length: Distance) -> None:
-        self._widget.distance = page_length
+    def page_length(self: Self, value: Distance) -> None:
+        self._selector_widget.value = self._selector(value)
+        self._distance_widget.distance = value
+
+    def _on_select(self: Self, change: dict[str, Any]) -> None:
+        if change["new"] == self.CUSTOM:
+            self._distance_widget.layout.display = "flex"
+        else:
+            self._distance_widget.layout.display = "none"

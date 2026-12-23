@@ -94,13 +94,22 @@ class UnitValueWidget(widgets.BoundedFloatText):
 
 
 class DistanceWidget(widgets.HBox):
-    def __init__(self: Self, start: Distance, max: Distance, step: Distance) -> None:
+    def __init__(
+        self: Self,
+        start: Distance,
+        max: Distance,
+        step: Distance,
+        layout: widgets.Layout | None = None,
+    ) -> None:
         self._value_widget = UnitValueWidget(start, max, step)
         self._class_widget = UnitClassWidget(start)
 
         self._class_widget.observe(self._set_units, names="value")
 
         super().__init__([self._value_widget, self._class_widget])
+
+        if layout is not None:
+            self.layout = layout
 
     def _set_units(self: Self, change: str) -> None:
         cls = self._class_widget.cls
