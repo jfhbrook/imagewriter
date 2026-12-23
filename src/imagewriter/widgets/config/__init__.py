@@ -4,39 +4,10 @@ import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.settings import Settings
 from imagewriter.client import Client
-from imagewriter.connection import Connection
-from imagewriter.encoding.settings import apply_settings
 from imagewriter.widgets.config.advanced import AdvancedConfigWidget
+from imagewriter.widgets.config.apply import ApplyWidget
 from imagewriter.widgets.config.common import CommonConfigWidget
 from imagewriter.widgets.config.path import ConfigPathWidget
-
-
-class ApplyButtonWidget(widgets.Button):
-    def __init__(self: Self) -> None:
-        super().__init__(
-            description="Apply",
-            disabled=False,
-            button_style="",
-            tooltip="Apply settings",
-        )
-
-
-class ApplyStatusWidget(widgets.Label):
-    NOT_APPLIED = "❓ Not yet applied"
-    APPLIED = "✅ Applied successfully"
-    ERROR = "❌ Error: {err}"
-
-    def __init__(self: Self) -> None:
-        super().__init__(value=self.NOT_APPLIED)
-
-    def not_applied(self: Self) -> None:
-        self.value = self.NOT_APPLIED
-
-    def applied(self: Self) -> None:
-        self.value = self.APPLIED
-
-    def error(self: Self, err: Exception) -> None:
-        self.value = self.ERROR.format(err=err)
 
 
 class ConfigCallback(Protocol):
@@ -55,8 +26,7 @@ class ConfigWidget(widgets.VBox):
         self._common_config_widget = CommonConfigWidget(client)
         self._advanced_config_widget = AdvancedConfigWidget(client)
 
-        self._apply_button = ApplyButtonWidget()
-        self._apply_status = ApplyStatusWidget()
+        self._apply_widget = ApplyWidget(client)
 
         super().__init__(
             [
@@ -68,13 +38,7 @@ class ConfigWidget(widgets.VBox):
                         self._advanced_config_widget,
                     ],
                 ),
-                self._path_widget,
-                widgets.HBox(
-                    [
-                        self._apply_button,
-                        self._apply_status,
-                    ]
-                ),
+                self._apply_widget,
             ]
         )
 
@@ -85,29 +49,3 @@ class ConfigWidget(widgets.VBox):
     @settings.setter
     def settings(self: Self, settings: Settings) -> None:
         raise NotImplementedError("settings")
-
-    def apply(self: Self, connection: Connection) -> None:
-        commands = apply_settings(self.settings)
-        try:
-            connection.write(commands)
-            self.applied()
-        except Exception as exc:
-            self.error(exc)
-            raise
-
-        self.applied()
-
-    def not_applied(self: Self) -> None:
-        self._apply_status.not_applied()
-
-    def applied(self: Self) -> None:
-        self._apply_status.applied()
-
-    def error(self: Self, err: Exception) -> None:
-        self._apply_status.error(err)
-
-    def on_apply(self: Self, callback: ConfigCallback) -> None:
-        def cb(button: widgets.Button) -> None:
-            callback(self)
-
-        self._apply_button.on_click(cb)
