@@ -90,18 +90,18 @@ class ApplyStatusWidget(widgets.Label):
 
 class ApplyWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
-        self._path_widget = ConfigPathWidget()
-        self._load_button_widget = widgets.Button(
+        self.path = ConfigPathWidget()
+        self.load_button = widgets.Button(
             description="Load",
             tooltip="Load configuration from a file",
             layout=widgets.Layout(width="150px"),
         )
-        self._apply_button_widget = widgets.Button(
+        self.apply_button = widgets.Button(
             description="Apply",
             tooltip="Apply configuration without saving",
             layout=widgets.Layout(width="150px"),
         )
-        self._save_button_widget = widgets.Button(
+        self.save_button = widgets.Button(
             description="Save",
             tooltip="Save configuration to a file",
             layout=widgets.Layout(width="150px"),
@@ -113,12 +113,12 @@ class ApplyWidget(widgets.HBox):
             [
                 widgets.VBox(
                     [
-                        self._path_widget,
+                        self.path,
                         widgets.HBox(
                             [
-                                self._load_button_widget,
-                                self._apply_button_widget,
-                                self._save_button_widget,
+                                self.load_button,
+                                self.apply_button,
+                                self.save_button,
                             ]
                         ),
                     ]
