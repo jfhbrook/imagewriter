@@ -1,21 +1,35 @@
-from typing import Self
+from dataclasses import fields, replace
+from typing import Any, Self
 
 from imagewriter.base.settings import Settings
 from imagewriter.base.switch import DIPSwitches
 from imagewriter.config import Config
-from imagewriter.connection import Connection
+from imagewriter.config.field_ import F
 from imagewriter.container import Container
 from imagewriter.test import TestPage
 
 
-class Client:
-    def __init__(self: Self) -> None:
-        self.container = Container()
-        self._connection: Connection | None = None
+def get_config(container: Container) -> Config:
+    config = container.config()
+    settings = container.settings()
 
-    @property
-    def config(self: Self) -> Config:
-        return self.container.config()
+    for f in fields(Config):
+        if F(f).is_setting:
+            value = getattr(settings, f.name)
+            setattr(config, f.name, value)
+
+    return config
+
+
+class Client:
+    def __init__(self: Self, container: Container | None = None) -> None:
+        self.container = container if container is not None else Container()
+        self.config = get_config(self.container)
+        self.container.config.override(self.config)
+
+    def update_config(self: Self, **kwargs: Any) -> None:
+        self.config = replace(self.config, **kwargs)
+        self.container.config.override(self.config)
 
     @property
     def port(self: Self) -> str:

@@ -63,7 +63,7 @@ def configure_logging() -> None:
             structlog.processors.add_log_level,
             strip_fields,
             structlog.processors.TimeStamper(fmt="iso"),
-            structlog.dev.ConsoleRenderer(colors=False, pad_event=20),
+            structlog.dev.ConsoleRenderer(colors=False, pad_event_to=20),
         ],
         logger_factory=structlog.PrintLoggerFactory(file=writer),
         cache_logger_on_first_use=False,
