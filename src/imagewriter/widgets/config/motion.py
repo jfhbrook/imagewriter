@@ -14,8 +14,9 @@ class DistanceBetweenLinesWidget(DistanceWidget):
 
         super().__init__(
             settings.distance_between_lines,
-            Inch(99 / VERTICAL_RESOLUTION),
-            Inch(1 / VERTICAL_RESOLUTION),
+            min=Inch(0),
+            max=Inch(99 / VERTICAL_RESOLUTION),
+            step=Inch(1 / VERTICAL_RESOLUTION),
         )
 
     @property

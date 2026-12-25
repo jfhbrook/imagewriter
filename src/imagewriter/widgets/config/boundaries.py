@@ -15,7 +15,10 @@ class LeftMarginWidget(widgets.HBox):
         settings = client.settings
 
         self._widget = DistanceWidget(
-            settings.left_margin, Inch(8), self._step(settings.pitch)
+            settings.left_margin,
+            min=Inch(0),
+            max=Inch(8),
+            step=self._step(settings.pitch),
         )
 
         super().__init__([Label("Left Margin:"), self._widget])
@@ -40,34 +43,34 @@ class PageLengthWidget(widgets.HBox):
     TWELVE = "12 in"
     CUSTOM = "Custom"
 
+    MIN = Inch(0)
+    MAX = Inch(9999 / VERTICAL_RESOLUTION)
+    STEP = Inch(1 / VERTICAL_RESOLUTION)
+
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
+        config = client.config
 
-        self._custom = False
+        assert config.page_length is not None
 
-        value: Distance = (
-            settings.page_length if settings.page_length is not None else Inch(11)
-        )
-
-        self._selector_widget = widgets.Dropdown(
+        self.selector = widgets.Dropdown(
             options=[self.ELEVEN, self.TWELVE, self.CUSTOM],
-            value=self._selector(value),
+            value=self._selector(config.page_length),
             description="",
             layout=widgets.Layout(width="100px"),
         )
 
-        self._distance_widget = DistanceWidget(
-            value,
-            Inch(9999 / VERTICAL_RESOLUTION),
-            Inch(1 / VERTICAL_RESOLUTION),
+        self.distance = DistanceWidget(
+            config.page_length,
+            min=self.MIN,
+            max=self.MAX,
+            step=self.STEP,
             layout=widgets.Layout(display="none"),
         )
 
-        self._selector_widget.observe(self._on_select, names="value")
+        self.selector.observe(self._on_select, names="value")
 
-        super().__init__(
-            [Label("Page Length:"), self._selector_widget, self._distance_widget]
-        )
+        super().__init__([Label("Page Length:"), self.selector, self.distance])
 
     @classmethod
     def _selector(cls: type[Self], value: Distance) -> str:
@@ -78,23 +81,23 @@ class PageLengthWidget(widgets.HBox):
         return cls.CUSTOM
 
     @property
-    def page_length(self: Self) -> Distance:
-        value = self._selector_widget.value
+    def setting(self: Self) -> Distance:
+        value = self.selector.value
         if value == self.ELEVEN:
             return Inch(11)
 
         if value == self.TWELVE:
             return Inch(12)
 
-        return self._distance_widget.distance
+        return self.distance.distance
 
-    @page_length.setter
-    def page_length(self: Self, value: Distance) -> None:
-        self._selector_widget.value = self._selector(value)
-        self._distance_widget.distance = value
+    @setting.setter
+    def setting(self: Self, value: Distance) -> None:
+        self.selector.value = self._selector(value)
+        self.distance.distance = value
 
     def _on_select(self: Self, change: dict[str, Any]) -> None:
-        if change["new"] == self.CUSTOM:
-            self._distance_widget.layout.display = "flex"
-        else:
-            self._distance_widget.layout.display = "none"
+        self._display(change["new"] == self.CUSTOM)
+
+    def _display(self: Self, display: bool) -> None:
+        self.distance.layout.display = "flex" if display else "none"

@@ -11,13 +11,15 @@ Attributes:
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any, Self, TypeVar
+from typing import Any, Literal, Self, TypeVar
 
 from imagewriter.base.pitch import Pitch
 
 VERTICAL_RESOLUTION = 144  # Per inch
 
 D = TypeVar("D", bound="Distance")
+
+UnitName = Literal["in", "cm", "mm", "pt", "p"]
 
 
 class Distance(ABC):
@@ -27,7 +29,10 @@ class Distance(ABC):
 
     @property
     @abstractmethod
-    def name(self: Self) -> str:
+    def name(self: Self) -> UnitName:
+        """
+        The unit's name.
+        """
         raise NotImplementedError("Distance.name")
 
     def __init__(self: Self, value: float) -> None:
@@ -60,10 +65,18 @@ class Distance(ABC):
 
     @property
     def points(self: Self) -> float:
+        """
+        The distance in points.
+        """
+
         return self.inches * 72
 
     @property
     def picas(self: Self) -> float:
+        """
+        The distance in picas.
+        """
+
         return self.inches * 6
 
     @property
@@ -76,6 +89,10 @@ class Distance(ABC):
 
     @classmethod
     def from_vertical(cls: type[Self], vertical: int) -> Distance:
+        """
+        Convert from vertical increments to a unit.
+        """
+
         return Inch(vertical / VERTICAL_RESOLUTION)
 
     def horizontal_dpi(self: Self, pitch: Pitch) -> int:
@@ -93,14 +110,18 @@ class Distance(ABC):
         return int(self.inches * pitch.characters_per_inch)
 
     @classmethod
-    def from_characters(cls: type[Self], cpi: int, pitch: Pitch) -> Distance:
-        return Inch(cpi / pitch.characters_per_inch)
-
-    @classmethod
     def from_(cls: type[Self], from_: Distance) -> Self:
+        """
+        Convert a distance to this class.
+        """
+
         raise NotImplementedError("Distance.from")
 
     def into(self: Self, cls: type[D]) -> D:
+        """
+        Convert this distance to another class.
+        """
+
         return cls.from_(self)
 
     def __eq__(self: Self, other: object) -> bool:
@@ -147,7 +168,7 @@ class Inch(Distance):
     """
 
     @property
-    def name(self: Self) -> str:
+    def name(self: Self) -> UnitName:
         return "in"
 
     @property
@@ -165,7 +186,7 @@ class Centimeter(Distance):
     """
 
     @property
-    def name(self: Self) -> str:
+    def name(self: Self) -> UnitName:
         return "cm"
 
     @property
@@ -187,7 +208,7 @@ class Millimeter(Distance):
     """
 
     @property
-    def name(self: Self) -> str:
+    def name(self: Self) -> UnitName:
         return "mm"
 
     @property
@@ -214,7 +235,7 @@ class Point(Distance):
     """
 
     @property
-    def name(self: Self) -> str:
+    def name(self: Self) -> UnitName:
         return "pt"
 
     @property
@@ -237,7 +258,7 @@ class Pica(Distance):
     """
 
     @property
-    def name(self: Self) -> str:
+    def name(self: Self) -> UnitName:
         return "p"
 
     @property
@@ -252,6 +273,14 @@ class Pica(Distance):
     def from_(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.picas)
 
+
+UNITS: dict[UnitName, type[Distance]] = {
+    "in": Inch,
+    "cm": Centimeter,
+    "mm": Millimeter,
+    "pt": Point,
+    "p": Pica,
+}
 
 Length = Distance | int
 
@@ -274,6 +303,3 @@ def length_to_distance(length: Length, convert: Callable[[int], Distance]) -> Di
     if isinstance(length, Distance):
         return length
     return convert(length)
-
-
-LINE_WIDTH = Inch(8)
