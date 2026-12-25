@@ -11,31 +11,39 @@ from imagewriter.widgets.toolkit import Label
 
 class LeftMarginWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
-        self._client = client
-        settings = client.settings
+        self.client = client
+        config = self.client.config
 
-        self._widget = DistanceWidget(
-            settings.left_margin,
+        assert config.left_margin is not None
+        assert config.pitch is not None
+
+        self.widget = DistanceWidget(
+            config.left_margin,
             min=Inch(0),
             max=Inch(8),
-            step=self._step(settings.pitch),
+            step=self._step(config.pitch),
         )
 
-        super().__init__([Label("Left Margin:"), self._widget])
+        self.widget.on_change = self._on_change
+
+        super().__init__([Label("Left Margin:"), self.widget])
 
     def _step(self: Self, pitch: Pitch) -> Distance:
         return Inch(1 / pitch.characters_per_inch)
 
-    def set_pitch(self: Self, pitch: Pitch) -> None:
+    def _update_pitch(self: Self, pitch: Pitch) -> None:
         self.step = self._step(pitch)
 
-    @property
-    def left_margin(self: Self) -> Distance:
-        return self._widget.distance
+    def _on_change(self: Self, value: Distance) -> None:
+        self.client.update_config(left_margin=value)
 
-    @left_margin.setter
-    def left_margin(self: Self, left_margin: Distance) -> None:
-        self._widget.distance = left_margin
+    @property
+    def setting(self: Self) -> Distance:
+        return self.widget.distance
+
+    @setting.setter
+    def setting(self: Self, left_margin: Distance) -> None:
+        self.widget.distance = left_margin
 
 
 class PageLengthWidget(widgets.HBox):
@@ -69,6 +77,7 @@ class PageLengthWidget(widgets.HBox):
         )
 
         self.selector.observe(self._on_select, names="value")
+        self.distance.on_change = self._on_change
 
         super().__init__([Label("Page Length:"), self.selector, self.distance])
 
@@ -80,24 +89,35 @@ class PageLengthWidget(widgets.HBox):
             return cls.TWELVE
         return cls.CUSTOM
 
+    def _value(self: Self, selector: str) -> Distance:
+        return {
+            self.ELEVEN: Inch(11),
+            self.TWELVE: Inch(12),
+            self.CUSTOM: self.distance.distance,
+        }[selector]
+
+    def _on_select(self: Self, change: dict[str, Any]) -> None:
+        value: Distance = self._value(change["new"])
+
+        self.distance.distance = value
+
+        self.client.update_config(page_length=value)
+
+        self._display(change["new"] == self.CUSTOM)
+
+    def _on_change(self: Self, value: Distance) -> None:
+        self.client.update_config(page_length=value)
+
     @property
     def setting(self: Self) -> Distance:
         value = self.selector.value
-        if value == self.ELEVEN:
-            return Inch(11)
-
-        if value == self.TWELVE:
-            return Inch(12)
-
-        return self.distance.distance
+        assert value is not None
+        return self._value(value)
 
     @setting.setter
     def setting(self: Self, value: Distance) -> None:
         self.selector.value = self._selector(value)
         self.distance.distance = value
-
-    def _on_select(self: Self, change: dict[str, Any]) -> None:
-        self._display(change["new"] == self.CUSTOM)
 
     def _display(self: Self, display: bool) -> None:
         self.distance.layout.display = "flex" if display else "none"
