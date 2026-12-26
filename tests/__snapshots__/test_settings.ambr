@@ -7,8 +7,8 @@
   page_length               11 in                 The configured length of a page (11 or 12 inches)
   pitch                     Elite                 The configured pitch
   tab_stops                 ['0.083 in', '2 in']  The configured tab stops
-  distance_between_lines    1 p                   The distance between lines
-  lines_per_inch            6.0                   Convert a string or number to a floating-point number, if possible
+  distance_between_lines    0.167 in              The distance between lines
+  lines_per_inch            6                     int([x]) -> integer
   cr_insertion              OFF                   Whether or not to insert carriage returns when encountering a line feed.
   paper_out_sensor          ON                    Whether or not the printer enters select mode when paper runs out
   quality                   1                     The configured print quality
@@ -24,5 +24,5 @@
   '''
 # ---
 # name: test_settings_str
-  "Settings(left_margin=Inch(0.0), page_length=Inch(11.0), pitch=<Pitch.ELITE: 'Elite'>, tab_stops=[Inch(0.08333333333333333), Inch(2.0)], distance_between_lines=Pica(1.0), lines_per_inch=6.0, cr_insertion=False, paper_out_sensor=True, quality=<Quality.DRAFT: '1'>, emoji_codes=True, language=<Language.AMERICAN: 'American'>, slashed_zero=False, lf_when_line_full=False, auto_lf_after_cr=False, perforation_skip=False, print_commands=<PrintCommands.CR_LF_AND_FF: True>, software_select_response=False, include_eighth_data_bit=False)"
+  "Settings(left_margin=Inch(0.0), page_length=Inch(11.0), pitch=<Pitch.ELITE: 'Elite'>, tab_stops=[Inch(0.08333333333333333), Inch(2.0)], distance_between_lines=Inch(0.16666666666666666), lines_per_inch=6, cr_insertion=False, paper_out_sensor=True, quality=<Quality.DRAFT: '1'>, emoji_codes=True, language=<Language.AMERICAN: 'American'>, slashed_zero=False, lf_when_line_full=False, auto_lf_after_cr=False, perforation_skip=False, print_commands=<PrintCommands.CR_LF_AND_FF: True>, software_select_response=False, include_eighth_data_bit=False)"
 # ---

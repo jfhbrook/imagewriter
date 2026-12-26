@@ -1,7 +1,9 @@
-from typing import Self
+from typing import Any, Self
 
 import ipywidgets as widgets  # type: ignore
 
+from imagewriter.base.motion import LinesPerInch
+from imagewriter.base.settings import LineSpacing, LineSpacingKind
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.widgets.base.units import DistanceWidget
@@ -9,113 +11,138 @@ from imagewriter.widgets.toolkit import Label, YesNoWidget
 
 
 class DistanceBetweenLinesWidget(DistanceWidget):
-    def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+    MIN = Inch(0)
+    MAX = Inch(99 / VERTICAL_RESOLUTION)
+    STEP = Inch(1 / VERTICAL_RESOLUTION)
 
+    def __init__(self: Self, line_spacing: LineSpacing) -> None:
         super().__init__(
-            settings.distance_between_lines,
-            min=Inch(0),
-            max=Inch(99 / VERTICAL_RESOLUTION),
-            step=Inch(1 / VERTICAL_RESOLUTION),
+            line_spacing.distance_between_lines,
+            min=self.MIN,
+            max=self.MAX,
+            step=self.STEP,
         )
-
-    @property
-    def distance_between_lines(self: Self) -> Distance:
-        return self.distance
-
-    @distance_between_lines.setter
-    def distance_between_lines(self: Self, distance_between_lines: Distance) -> None:
-        self.distance = distance_between_lines
 
 
 class LinesPerInchWidget(widgets.Dropdown):
-    def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+    SIX = "6"
+    EIGHT = "8"
 
-        value = "8" if settings.lines_per_inch > 7 else "6"
+    def __init__(self: Self, line_spacing: LineSpacing) -> None:
+        value: LinesPerInch = 6
+
+        try:
+            value = line_spacing.lines_per_inch
+        except ValueError:
+            pass
 
         super().__init__(
-            options=["6", "8"],
-            value=value,
+            options=[self.SIX, self.EIGHT],
+            value=self._selector(value),
             description="",
             disabled=False,
             layout=widgets.Layout(width="100px"),
         )
 
-    @property
-    def lines_per_inch(self: Self) -> int:
-        value = self.value if self.value else "6"
-        return int(value)
+    def _selector(self: Self, value: LinesPerInch) -> str:
+        return self.SIX if value == 6 else self.EIGHT
 
-    @lines_per_inch.setter
-    def lines_per_inch(self: Self, lines_per_inch: int) -> None:
-        self.value = lines_per_inch
+    def _value(self: Self, value: str) -> LinesPerInch:
+        if value == self.SIX:
+            return 6
+        elif value == self.EIGHT:
+            return 8
+
+        raise AssertionError(f"{self.value} must be 6 or 8")
+
+    @property
+    def setting(self: Self) -> LinesPerInch:
+        return self._value(self.value)
+
+    @setting.setter
+    def setting(self: Self, value: LinesPerInch) -> None:
+        self.value = str(value)
 
 
 class LineSpacingWidget(widgets.HBox):
     DISTANCE_BETWEEN_LINES = "Distance between Lines"
     LINES_PER_INCH = "Lines per Inch"
 
-    def __init__(self: Self, client: Client) -> None:
-        self._distance_between_lines_widget = DistanceBetweenLinesWidget(client)
-        self._lines_per_inch_widget = LinesPerInchWidget(client)
+    DISTANCE_BETWEEN_LINES_INDEX = 0
+    LINES_PER_INCH_INDEX = 1
 
-        self._selector_widget = widgets.Dropdown(
+    def __init__(self: Self, client: Client) -> None:
+        self.client = client
+
+        line_spacing = LineSpacing(
+            client.config.distance_between_lines, client.config.lines_per_inch
+        )
+
+        self.distance_between_lines = DistanceBetweenLinesWidget(line_spacing)
+        self.lines_per_inch = LinesPerInchWidget(line_spacing)
+
+        self.selector = widgets.Dropdown(
             options=[self.DISTANCE_BETWEEN_LINES, self.LINES_PER_INCH],
-            value=self.DISTANCE_BETWEEN_LINES,
+            value=self._selector(line_spacing),
             description="",
             layout=widgets.Layout(width="200px"),
         )
 
-        self._stack = widgets.Stack(
+        self.stack = widgets.Stack(
             [
-                self._distance_between_lines_widget,
-                self._lines_per_inch_widget,
+                self.distance_between_lines,
+                self.lines_per_inch,
             ],
-            selected_index=0,
+            selected_index=self._index(line_spacing),
         )
 
-        super().__init__([Label("Line Spacing:"), self._selector_widget, self._stack])
+        super().__init__([Label("Line Spacing:"), self.selector, self.stack])
 
-        self._selector_widget.observe(self._select, names="value")
+        self.selector.observe(self._on_select, names="value")
 
-    def _select(self: Self, change: str) -> None:
-        if self._selector_widget.value == self.DISTANCE_BETWEEN_LINES:
-            self._stack.selected_index = 0
+        self.distance_between_lines.on_change = lambda value: self._on_change()
+        self.lines_per_inch.observe(lambda change: self._on_change(), names="value")
+
+    def _selector(self: Self, line_spacing: LineSpacing) -> str:
+        if line_spacing.kind == LineSpacingKind.LINES_PER_INCH:
+            return self.LINES_PER_INCH
+        return self.DISTANCE_BETWEEN_LINES
+
+    def _index(self: Self, line_spacing: LineSpacing) -> int:
+        if line_spacing.kind == LineSpacingKind.LINES_PER_INCH:
+            return self.LINES_PER_INCH_INDEX
+        return self.DISTANCE_BETWEEN_LINES_INDEX
+
+    def _on_select(self: Self, change: dict[str, Any]) -> None:
+        if change["new"] == self.DISTANCE_BETWEEN_LINES:
+            self.stack.selected_index = self.DISTANCE_BETWEEN_LINES_INDEX
         else:
-            self._stack.selected_index = 1
+            self.stack.selected_index = self.LINES_PER_INCH_INDEX
 
-    @property
-    def distance_between_lines(self: Self) -> Distance:
-        if self._stack.selected_index == 0:
-            return self._distance_between_lines_widget.distance_between_lines
-        # TODO: Push into main
-        return Inch(1 / self._lines_per_inch_widget.lines_per_inch)
-
-    @distance_between_lines.setter
-    def distance_between_lines(self: Self, distance_between_lines: Distance) -> None:
-        self._distance_between_lines_widget.distance_between_lines = (
-            distance_between_lines
-        )
-        # TODO: push into main
-        self._lines_per_inch_widget.lines_per_inch = int(
-            72 / distance_between_lines.points
-        )
-
-    @property
-    def lines_per_inch(self: Self) -> float:
-        if self._stack.selected_index == 0:
-            # TODO: push into main
-            return (
-                72 / self._distance_between_lines_widget.distance_between_lines.points
+    def _on_change(self: Self) -> None:
+        line_spacing = self.line_spacing
+        if line_spacing.kind == LineSpacingKind.LINES_PER_INCH:
+            self.client.update_config(
+                lines_per_inch=line_spacing.lines_per_inch,
+                distance_between_lines=None,
             )
-        return self._lines_per_inch_widget.lines_per_inch
+        else:
+            self.client.update_config(
+                lines_per_inch=line_spacing.lines_per_inch,
+                distance_between_lines=None,
+            )
 
-    @lines_per_inch.setter
-    def lines_per_inch(self: Self, lines_per_inch: int) -> None:
-        # TODO: push into main
-        self._lines_per_inch_widget.lines_per_inch = lines_per_inch
-        self._distance_between_lines = Inch(1 / lines_per_inch)
+    @property
+    def line_spacing(self: Self) -> LineSpacing:
+        distance_between_lines: Distance | None = None
+        lines_per_inch: LinesPerInch | None = None
+
+        if self.stack.selected_index == self.DISTANCE_BETWEEN_LINES_INDEX:
+            distance_between_lines = self.distance_between_lines.distance
+        else:
+            lines_per_inch = self.lines_per_inch.setting
+
+        return LineSpacing(distance_between_lines, lines_per_inch)
 
 
 class LFWhenLineFullWidget(YesNoWidget):
