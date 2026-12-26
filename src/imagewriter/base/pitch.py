@@ -10,7 +10,7 @@ monospace fonts.
 from enum import Enum
 from typing import Self
 
-LINE_WIDTH = 8  # inches
+LINE_WIDTH = 8  # In inches
 VERTICAL_RESOLUTION = 72  # dots per inch
 
 

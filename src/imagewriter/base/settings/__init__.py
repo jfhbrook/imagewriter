@@ -1,13 +1,13 @@
-from typing import Any, Self, cast
+from typing import Any, Self
 
 from imagewriter.base.character import Language
-from imagewriter.base.motion import LinesPerInch
+from imagewriter.base.motion import LineSpacing, LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings.format import SettingsFormatter
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
-from imagewriter.base.units import Distance, Inch, Length, Pica, Point
+from imagewriter.base.units import Distance, Inch, Length
 
 
 class Settings:
@@ -32,7 +32,7 @@ class Settings:
         page_length: The configured length of a page (11 or 12 inches).
         pitch: The configured pitch.
         tab_stops: The configured tab stops.
-        distance_between_lines: The distance between lines.
+        line_spacing: Line spacing, specified in either lines per inch or distance between lines
         cr_insertion: Whether or not to insert carriage returns when encountering a
             line feed.
         paper_out_sensor: Whether or not the printer enters select mode when paper runs
@@ -57,9 +57,6 @@ class Settings:
         quality: Quality = Quality.DRAFT,
         emoji_codes: bool = True,
     ) -> None:
-        if distance_between_lines is not None and lines_per_inch is not None:
-            raise ValueError("Must set either distance_between_lines or lines_per_inch")
-
         self._dip_switches = dip_switches
         self.software_switches = software_switches
 
@@ -70,14 +67,8 @@ class Settings:
         self.pitch = pitch if pitch is not None else dip_switches.pitch
         self.tab_stops = tab_stops if tab_stops is not None else []
 
-        if lines_per_inch:
-            self.lines_per_inch = lines_per_inch
-        else:
-            self.distance_between_lines = (
-                distance_between_lines
-                if distance_between_lines is not None
-                else Pica(1)
-            )
+        self.line_spacing = LineSpacing(distance_between_lines, lines_per_inch)
+
         self.cr_insertion = cr_insertion
         self.paper_out_sensor = paper_out_sensor
         self.quality = quality
@@ -186,23 +177,28 @@ class Settings:
         self.software_switches.ignore_eighth_data_bit = not enabled
 
     @property
+    def distance_between_lines(self: Self) -> Distance:
+        """
+        The distance between lines.
+        """
+
+        return self.line_spacing.distance_between_lines
+
+    @distance_between_lines.setter
+    def distance_between_lines(self: Self, value: Distance) -> None:
+        self.line_spacing.distance_between_lines = value
+
+    @property
     def lines_per_inch(self: Self) -> LinesPerInch:
         """
         The amount of lines per inch.
-
-        Note that this is inversely proportional to the configured distance between
-        lines.
         """
 
-        value = 72 // self.distance_between_lines.points
-        return cast(LinesPerInch, value)
+        return self.line_spacing.lines_per_inch
 
     @lines_per_inch.setter
     def lines_per_inch(self: Self, value: LinesPerInch) -> None:
-        if value == 6:
-            self.distance_between_lines = Point(12)
-        else:
-            self.distance_between_lines = Point(9)
+        self.line_spacing.lines_per_inch = value
 
     def __str__(self: Self) -> str:
         return SettingsFormatter.string(self)
@@ -216,6 +212,9 @@ class Settings:
         Create a new instance with updated properties.
         """
 
+        lines_per_inch = self.line_spacing._lines_per_inch
+        distance_between_lines = self.line_spacing._distance_between_lines
+
         new = cls(
             dip_switches=self._dip_switches,
             software_switches=SoftwareSwitches.replace(self.software_switches),
@@ -223,7 +222,8 @@ class Settings:
             page_length=self.page_length,
             pitch=self.pitch,
             tab_stops=self.tab_stops,
-            distance_between_lines=self.distance_between_lines,
+            lines_per_inch=lines_per_inch,
+            distance_between_lines=distance_between_lines,
             cr_insertion=self.cr_insertion,
             paper_out_sensor=self.paper_out_sensor,
             quality=self.quality,

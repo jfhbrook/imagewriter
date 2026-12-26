@@ -11,7 +11,7 @@ class F[T]:
 
     @property
     def is_setting(self: Self) -> bool:
-        return self.field.metadata.get("is_setting", False)
+        return self.field.metadata.get("setting", False)
 
     @property
     def is_mapped(self: Self) -> bool:

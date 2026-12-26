@@ -9,7 +9,7 @@ logger = structlog.get_logger()
 
 def log_file_not_found() -> None:
     paths = [str(p) for p in CONFIG_FILE_DIRS]
-    message = f"config.yaml not found in: {', '.join(paths)}"
+    message = f"Config file not found in: {', '.join(paths)}"
 
     logger.debug(message, paths=CONFIG_FILE_PATHS)
 

@@ -31,8 +31,11 @@ from imagewriter.encoding.motion.line_feed import (
     LineFeedForward,
     LineFeedLengthError,
     LineFeedReverse,
+)
+from imagewriter.encoding.motion.line_spacing import (
     SetDistanceBetweenLines,
     SetLinesPerInch,
+    set_line_spacing,
 )
 from imagewriter.encoding.motion.tab import (
     CLEAR_ALL_TABS,
@@ -172,5 +175,6 @@ __all__: list[str] = [
     "TabLengthError",
     "cr_lf",
     "reset_tabs",
+    "set_line_spacing",
     "to_tab_stops",
 ]
