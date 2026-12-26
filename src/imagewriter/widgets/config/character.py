@@ -44,15 +44,5 @@ class EmojiCodesWidget(EnabledWidget):
             value=self.client.config.emoji_codes, description="Emoji Codes:"
         )
 
-        def on_change(value: bool) -> None:
-            self.client.update_config(emoji_codes=value)
-
-        self.on_change = on_change
-
-    @property
-    def setting(self: Self) -> bool:
-        return self.enabled
-
-    @setting.setter
-    def setting(self: Self, value: bool) -> None:
-        self.enabled = value
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(emoji_codes=value)

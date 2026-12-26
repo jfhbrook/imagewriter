@@ -120,41 +120,58 @@ class LineSpacingWidget(widgets.HBox):
 
 class LFWhenLineFullWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
+
+        assert client.config.lf_when_line_full is not None
 
         super().__init__(
+            value=client.config.lf_when_line_full,
             description="LF when Line Full:",
         )
 
-        self.yes_no = settings.lf_when_line_full
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(lf_when_line_full=value)
 
 
 class AutoLFAfterCRWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
+
+        assert client.config.auto_lf_after_cr is not None
 
         super().__init__(
+            value=client.config.auto_lf_after_cr,
             description="Automatic LF after CR:",
         )
 
-        self.yes_no = settings.auto_lf_after_cr
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(auto_lf_after_cr=value)
 
 
 class CRInsertionWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
+
+        assert client.config.cr_insertion is not None
 
         super().__init__(
+            value=client.config.cr_insertion,
             description="CR Insertion:",
         )
 
-        self.yes_no = settings.cr_insertion
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(cr_insertion=value)
 
 
 class PerforationSkipWidget(YesNoWidget):
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
 
-        super().__init__(description="Perforation Skip:")
+        assert client.config.perforation_skip is not None
 
-        self.yes_no = settings.perforation_skip
+        super().__init__(
+            value=client.config.perforation_skip, description="Perforation Skip:"
+        )
+
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(perforation_skip=value)

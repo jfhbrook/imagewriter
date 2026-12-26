@@ -1,4 +1,4 @@
-from typing import Any, Protocol, Self
+from typing import Any, Self
 
 import ipywidgets as widgets  # type: ignore
 
@@ -16,10 +16,6 @@ def header(value: str, level: int = 4) -> widgets.Widget:
     if level >= 4:
         return widgets.Label(value=value, style={"font_weight": "bold"})
     return widgets.HTML(value=f"<h{level}>{value}</h{level}>")
-
-
-class BoolCallback(Protocol):
-    def __call__(self: Self, value: bool) -> None: ...
 
 
 class YesNoWidget(widgets.HBox):
@@ -44,11 +40,10 @@ class YesNoWidget(widgets.HBox):
             )
         )
 
-        def default_on_change(value: bool) -> None:
-            pass
+        def on_change(changes: dict[str, Any]) -> None:
+            self.on_change(self._value(changes["new"]))
 
-        self.on_change: BoolCallback = default_on_change
-        self.widget.observe(self._on_change, names="value")
+        self.widget.observe(on_change, names="value")
 
         super().__init__([Label(description), self.widget])
 
@@ -58,17 +53,15 @@ class YesNoWidget(widgets.HBox):
     def _value(self: Self, value: Any) -> bool:
         return value == self.YES
 
-    def _on_change(self: Self, changes: dict[str, Any]) -> None:
-        assert self.widget.value is not None
-
-        self.on_change(self._value(self.widget.value))
+    def on_change(self: Self, value: bool) -> None:
+        pass
 
     @property
-    def yes_no(self: Self) -> bool:
+    def setting(self: Self) -> bool:
         return self.widget.value == self.YES
 
-    @yes_no.setter
-    def yes_no(self: Self, value: bool) -> None:
+    @setting.setter
+    def setting(self: Self, value: bool) -> None:
         self.widget.value = self._selector(value)
 
 
@@ -93,11 +86,10 @@ class EnabledWidget(widgets.HBox):
             )
         )
 
-        def default_on_change(value: bool) -> None:
-            pass
+        def on_change(changes: dict[str, Any]) -> None:
+            self.on_change(self._value(changes["new"]))
 
-        self.on_change: BoolCallback = default_on_change
-        self.widget.observe(self._on_change, names="value")
+        self.widget.observe(on_change, names="value")
 
         super().__init__([Label(description), self.widget])
 
@@ -107,15 +99,13 @@ class EnabledWidget(widgets.HBox):
     def _value(self: Self, value: Any) -> bool:
         return value == self.ENABLED
 
-    def _on_change(self: Self, changes: dict[str, Any]) -> None:
-        assert self.widget.value is not None
-
-        self.on_change(self._value(self.widget.value))
+    def on_change(self: Self, value: bool) -> None:
+        pass
 
     @property
-    def enabled(self: Self) -> bool:
+    def setting(self: Self) -> bool:
         return self._value(self.widget.value)
 
-    @enabled.setter
-    def enabled(self: Self, value: bool) -> None:
+    @setting.setter
+    def setting(self: Self, value: bool) -> None:
         self.widget.value = self._selector(value)
