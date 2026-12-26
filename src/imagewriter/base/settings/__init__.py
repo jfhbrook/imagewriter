@@ -1,16 +1,13 @@
 from typing import Any, Self
 
 from imagewriter.base.character import Language
-from imagewriter.base.motion import LinesPerInch
+from imagewriter.base.motion import LineSpacing, LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings.format import SettingsFormatter
-from imagewriter.base.settings.motion import LineSpacing, LineSpacingKind
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
 from imagewriter.base.units import Distance, Inch, Length
-
-__all__: list[str] = ["LineSpacing", "LineSpacingKind", "Settings"]
 
 
 class Settings:

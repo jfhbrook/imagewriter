@@ -2,8 +2,7 @@ from typing import Any, Self
 
 import ipywidgets as widgets  # type: ignore
 
-from imagewriter.base.motion import LinesPerInch
-from imagewriter.base.settings import LineSpacing, LineSpacingKind
+from imagewriter.base.motion import LineSpacing, LineSpacingKind, LinesPerInch
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
 from imagewriter.client import Client
 from imagewriter.widgets.base.units import DistanceWidget
