@@ -30,6 +30,7 @@ from imagewriter.config.map import (
     QualityMapper,
     TabStopsMapper,
 )
+from imagewriter.config.motion import LineSpacingConfig
 from imagewriter.config.path import DEFAULT_CONFIG_FILE_PATH, eligible_config_paths
 
 
@@ -231,6 +232,10 @@ class Config:
                 config[key] = mappers[key].to(value)
 
         return config
+
+    @property
+    def line_spacing(self: Self) -> LineSpacingConfig:
+        return LineSpacingConfig(self)
 
     def write(self: Self, path: Path = DEFAULT_CONFIG_FILE_PATH) -> None:
         """
