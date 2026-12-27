@@ -6,8 +6,13 @@ from imagewriter.widgets.toolkit import EnabledWidget
 
 class PaperOutSensorWidget(EnabledWidget):
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
 
-        super().__init__(description="Paper Out Sensor:")
+        assert client.config.paper_out_sensor is not None
 
-        self.enabled = settings.paper_out_sensor
+        super().__init__(
+            value=client.config.paper_out_sensor, description="Paper Out Sensor:"
+        )
+
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(paper_out_sensor=value)
