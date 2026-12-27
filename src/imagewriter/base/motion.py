@@ -56,8 +56,9 @@ class LineSpacingKind(Enum):
 class LineSpacing:
     def __init__(
         self: Self,
-        distance_between_lines: Distance | None,
-        lines_per_inch: LinesPerInch | None,
+        *,
+        distance_between_lines: Distance | None = None,
+        lines_per_inch: LinesPerInch | None = None,
     ) -> None:
         if distance_between_lines is not None and lines_per_inch is not None:
             raise ValueError("Must set either distance_between_lines or lines_per_inch")

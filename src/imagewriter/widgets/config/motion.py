@@ -74,7 +74,8 @@ class LineSpacingWidget(widgets.HBox):
         self.client = client
 
         line_spacing = LineSpacing(
-            client.config.distance_between_lines, client.config.lines_per_inch
+            distance_between_lines=client.config.distance_between_lines,
+            lines_per_inch=client.config.lines_per_inch,
         )
 
         self.distance_between_lines = DistanceBetweenLinesWidget(line_spacing)
@@ -141,7 +142,9 @@ class LineSpacingWidget(widgets.HBox):
         else:
             lines_per_inch = self.lines_per_inch.setting
 
-        return LineSpacing(distance_between_lines, lines_per_inch)
+        return LineSpacing(
+            distance_between_lines=distance_between_lines, lines_per_inch=lines_per_inch
+        )
 
 
 class LFWhenLineFullWidget(YesNoWidget):

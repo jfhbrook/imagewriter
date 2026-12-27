@@ -67,7 +67,9 @@ class Settings:
         self.pitch = pitch if pitch is not None else dip_switches.pitch
         self.tab_stops = tab_stops if tab_stops is not None else []
 
-        self.line_spacing = LineSpacing(distance_between_lines, lines_per_inch)
+        self.line_spacing = LineSpacing(
+            distance_between_lines=distance_between_lines, lines_per_inch=lines_per_inch
+        )
 
         self.cr_insertion = cr_insertion
         self.paper_out_sensor = paper_out_sensor
