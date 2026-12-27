@@ -6,8 +6,14 @@ from imagewriter.widgets.toolkit import EnabledWidget
 
 class SoftwareSelectResponseWidget(EnabledWidget):
     def __init__(self: Self, client: Client) -> None:
-        settings = client.settings
+        self.client = client
 
-        super().__init__(description="Sofware Select Response:")
+        assert client.config.software_select_response is not None
 
-        self.enabled = settings.software_select_response
+        super().__init__(
+            value=client.config.software_select_response,
+            description="Sofware Select Response:",
+        )
+
+    def on_change(self: Self, value: bool) -> None:
+        self.client.update_config(software_select_response=value)
