@@ -6,16 +6,16 @@ from imagewriter.base.character import Language
 from imagewriter.client import Client
 from imagewriter.widgets.toolkit import EnabledWidget, Label
 
-LANGUAGES: dict[str, Language] = {language.value: language for language in Language}
-
 
 class LanguageWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
         self.client = client
 
+        assert client.config.language is not None
+
         self.widget = widgets.Dropdown(
-            options=list(LANGUAGES.keys()),
-            value=client.settings.language.value,
+            options=[language.value for language in Language],
+            value=self._selector(client.config.language),
             disabled=False,
         )
 
@@ -23,13 +23,19 @@ class LanguageWidget(widgets.HBox):
 
         super().__init__([Label("Language:"), self.widget])
 
+    def _selector(self: Self, value: Language) -> str:
+        return value.value
+
+    def _value(self: Self, value: str) -> Language:
+        return Language(value)
+
     def _on_select(self: Self, change: dict[str, Any]) -> None:
-        self.client.update_config(language=self.setting)
+        self.client.update_config(language=self._value(change["new"]))
 
     @property
     def setting(self: Self) -> Language:
         value: str = self.widget.value if self.widget.value else "American"
-        return LANGUAGES[value]
+        return self._value(value)
 
     @setting.setter
     def setting(self: Self, language: Language) -> None:
