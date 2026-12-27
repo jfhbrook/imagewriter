@@ -19,7 +19,7 @@ def _selected_path(paths: list[str]) -> str:
     for path in paths:
         if Path(path).exists():
             found = path
-        continue
+        break
 
     if found is not None:
         return found
