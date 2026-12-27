@@ -3,7 +3,7 @@ Data modeling for print head motion.
 """
 
 from enum import Enum
-from typing import Any, Literal, Self, TypeGuard
+from typing import Any, Literal, Protocol, Self, TypeGuard
 
 # TODO: Is this vertical resolution correct? The docs showed a resolution of 72, not 144
 from imagewriter.base.units import VERTICAL_RESOLUTION, Distance, Inch
@@ -23,22 +23,6 @@ def is_lines_per_inch(lines_per_inch: Any) -> TypeGuard[LinesPerInch]:
     return lines_per_inch == 6 or lines_per_inch == 8
 
 
-def to_lines_per_inch(distance_between_lines: Distance) -> LinesPerInch:
-
-    distance = distance_between_lines.into(Inch).vertical
-
-    if distance == (6 * VERTICAL_RESOLUTION):
-        return 6
-    elif distance == (8 * VERTICAL_RESOLUTION):
-        return 8
-
-    raise ValueError("Distance between lines must be either 1/6 in or 1/8 in")
-
-
-def to_distance_between_lines(lines_per_inch: LinesPerInch) -> Distance:
-    return Inch(1 / lines_per_inch)
-
-
 class LineFeedDirection(Enum):
     """
     The line feed direction.
@@ -48,55 +32,63 @@ class LineFeedDirection(Enum):
     REVERSE = "Reverse"
 
 
-class LineSpacingKind(Enum):
-    LINES_PER_INCH = 0
-    DISTANCE_BETWEEN_LINES = 1
+def line_spacing(
+    distance_between_lines: Distance | None = None,
+    lines_per_inch: LinesPerInch | None = None,
+) -> LineSpacing:
+    if distance_between_lines is not None and lines_per_inch is not None:
+        raise ValueError("Must set either distance_between_lines or lines_per_inch")
+
+    if lines_per_inch is not None:
+        return LineSpacingPerInch(lines_per_inch)
+    elif distance_between_lines is None:
+        return LineSpacingPerInch(DEFAULT_LINES_PER_INCH)
+    else:
+        return LineSpacingDistance(distance_between_lines)
 
 
-class LineSpacing:
+class LineSpacing(Protocol):
+    @property
+    def distance_between_lines(self: Self) -> Distance: ...
+
+    @property
+    def lines_per_inch(self: Self) -> LinesPerInch: ...
+
+
+class LineSpacingDistance(LineSpacing):
     def __init__(
         self: Self,
-        distance_between_lines: Distance | None,
-        lines_per_inch: LinesPerInch | None,
+        value: Distance
     ) -> None:
-        if distance_between_lines is not None and lines_per_inch is not None:
-            raise ValueError("Must set either distance_between_lines or lines_per_inch")
-
-        self._distance_between_lines: Distance | None = distance_between_lines
-        self._lines_per_inch: LinesPerInch | None = None
-
-        if lines_per_inch is not None:
-            self._lines_per_inch = lines_per_inch
-        elif distance_between_lines is None:
-            self._lines_per_inch = DEFAULT_LINES_PER_INCH
-
-        if self._distance_between_lines is not None:
-            self.kind = LineSpacingKind.DISTANCE_BETWEEN_LINES
-        else:
-            self.kind = LineSpacingKind.LINES_PER_INCH
+        self.value = value
 
     @property
     def distance_between_lines(self: Self) -> Distance:
-        if self._lines_per_inch is not None:
-            return to_distance_between_lines(self._lines_per_inch)
-
-        assert self._distance_between_lines is not None
-        return self._distance_between_lines
-
-    @distance_between_lines.setter
-    def distance_between_lines(self: Self, value: Distance) -> None:
-        self._lines_per_inch = None
-        self._distance_between_lines = value
+        return self.value
 
     @property
     def lines_per_inch(self: Self) -> LinesPerInch:
-        if self._lines_per_inch is not None:
-            return self._lines_per_inch
+        distance = self.value.into(Inch).vertical
 
-        assert self._distance_between_lines is not None
-        return to_lines_per_inch(self._distance_between_lines)
+        if distance == (6 * VERTICAL_RESOLUTION):
+            return 6
+        elif distance == (8 * VERTICAL_RESOLUTION):
+            return 8
 
-    @lines_per_inch.setter
-    def lines_per_inch(self: Self, value: LinesPerInch) -> None:
-        self._distance_between_lines = None
-        self._lines_per_inch = value
+        raise ValueError("Distance between lines must be either 1/6 in or 1/8 in")
+
+
+class LineSpacingPerInch(LineSpacing):
+    def __init__(
+        self: Self,
+        value: LinesPerInch
+    ) -> None:
+        self.value: LinesPerInch = value
+
+    @property
+    def distance_between_lines(self: Self) -> Distance:
+        return Inch(1 / self.value)
+
+    @property
+    def lines_per_inch(self: Self) -> LinesPerInch:
+        return self.value

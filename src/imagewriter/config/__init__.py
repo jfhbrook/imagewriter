@@ -9,7 +9,6 @@ from serial.tools.list_ports import comports
 from typeguard import TypeCheckError, check_type
 
 from imagewriter.base.character import Language
-from imagewriter.base.motion import LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
@@ -22,15 +21,13 @@ from imagewriter.config.field_ import F
 from imagewriter.config.log import log_extra_fields, log_file_not_found
 from imagewriter.config.map import (
     DIPSwitchMapper,
-    DistanceBetweenLinesMapper,
+    LineSpacingMapper,
     DistanceMapper,
     EnumMapper,
-    LinesPerInchMapper,
     PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
 )
-from imagewriter.config.motion import LineSpacingConfig
 from imagewriter.config.path import DEFAULT_CONFIG_FILE_PATH, eligible_config_paths
 
 
@@ -100,12 +97,8 @@ class Config:
         default=Quality.NEAR_LETTER_QUALITY,
         metadata={"setting": True, "mapper": QualityMapper()},
     )
-    distance_between_lines: Distance | None = field(
-        default=None, metadata={"setting": True, "mapper": DistanceBetweenLinesMapper()}
-    )
-    lines_per_inch: LinesPerInch | None = field(
-        default=None, metadata={"mapper": LinesPerInchMapper()}
-    )
+    line_spacing: LineSpacing | None = field(
+        default=LineSpacingPerInch(), metadata={"setting": True, "mapper": LineSpacingMapper()})
     slashed_zero: bool = field(default=False, metadata={"setting": True})
     emoji_codes: bool | None = field(default=True, metadata={"setting": True})
 
@@ -232,10 +225,6 @@ class Config:
                 config[key] = mappers[key].to(value)
 
         return config
-
-    @property
-    def line_spacing(self: Self) -> LineSpacingConfig:
-        return LineSpacingConfig(self)
 
     def write(self: Self, path: Path = DEFAULT_CONFIG_FILE_PATH) -> None:
         """
