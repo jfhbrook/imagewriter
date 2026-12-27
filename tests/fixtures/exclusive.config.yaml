@@ -1,2 +1,3 @@
-lines_per_inch: 6
-distance_between_lines: "1 p"
+line_spacing:
+  lines_per_inch: 6
+  distance_between_lines: "1 p"

@@ -17,7 +17,8 @@ pitch: Ultracondensed
 tab_stops:
 - "0.5 in"
 - "1 in"
-lines_per_inch: 6
+line_spacing:
+  lines_per_inch: 6
 cr_insertion: true
 paper_out_sensor: true
 quality: NLQ

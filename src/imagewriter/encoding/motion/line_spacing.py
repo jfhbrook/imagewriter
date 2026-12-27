@@ -1,6 +1,6 @@
 from typing import Self
 
-from imagewriter.base.motion import LineSpacing, LineSpacingKind, LinesPerInch
+from imagewriter.base.motion import LineSpacing, LineSpacingDistance, LineSpacingPerInch, LinesPerInch
 from imagewriter.base.units import Length, length_to_int
 from imagewriter.encoding.base import (
     Bytes,
@@ -45,7 +45,7 @@ class SetDistanceBetweenLines(Bytes):
 
 
 def set_line_spacing(line_spacing: LineSpacing) -> Command:
-    if line_spacing.kind == LineSpacingKind.LINES_PER_INCH:
+    if isinstance(line_spacing, LineSpacingPerInch):
         return SetLinesPerInch(line_spacing.lines_per_inch)
 
     return SetDistanceBetweenLines(line_spacing.distance_between_lines)
