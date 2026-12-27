@@ -119,20 +119,10 @@ class LineSpacingWidget(widgets.HBox):
             self.stack.selected_index = self.LINES_PER_INCH_INDEX
 
     def _on_change(self: Self) -> None:
-        line_spacing = self.line_spacing
-        if line_spacing.kind == LineSpacingKind.LINES_PER_INCH:
-            self.client.update_config(
-                lines_per_inch=line_spacing.lines_per_inch,
-                distance_between_lines=None,
-            )
-        else:
-            self.client.update_config(
-                lines_per_inch=line_spacing.lines_per_inch,
-                distance_between_lines=None,
-            )
+        self.client.update_config(line_spacing=self.setting)
 
     @property
-    def line_spacing(self: Self) -> LineSpacing:
+    def setting(self: Self) -> LineSpacing:
         distance_between_lines: Distance | None = None
         lines_per_inch: LinesPerInch | None = None
 
@@ -144,6 +134,23 @@ class LineSpacingWidget(widgets.HBox):
         return LineSpacing(
             distance_between_lines=distance_between_lines, lines_per_inch=lines_per_inch
         )
+
+    @setting.setter
+    def setting(self: Self, value: LineSpacing) -> None:
+        is_lines_per_inch = value.kind == LineSpacingKind.LINES_PER_INCH
+
+        self.stack.selected_index = (
+            self.LINES_PER_INCH_INDEX
+            if is_lines_per_inch
+            else self.DISTANCE_BETWEEN_LINES_INDEX
+        )
+
+        try:
+            self.lines_per_inch.setting = value.lines_per_inch
+        except ValueError:
+            pass
+
+        self.distance_between_lines.distance = value.distance_between_lines
 
 
 class LFWhenLineFullWidget(YesNoWidget):
