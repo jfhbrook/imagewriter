@@ -4,17 +4,17 @@ from typing import Any
 import pytest
 
 from imagewriter.base.character import Language
+from imagewriter.base.motion import LineSpacingKind
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitches
-from imagewriter.base.units import Inch
+from imagewriter.base.units import Inch, Pica
 from imagewriter.config.map import (
     DIPSwitchMapper,
-    DistanceBetweenLinesMapper,
     DistanceMapper,
     EnumMapper,
-    LinesPerInchMapper,
+    LineSpacingMapper,
     PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
@@ -128,37 +128,54 @@ def test_tab_stops_mapper(snapshot) -> None:
 
 
 def test_distance_between_lines_mapper(snapshot) -> None:
-    mapper = DistanceBetweenLinesMapper()
+    mapper = LineSpacingMapper()
 
-    assert mapper.from_("0.5 in") == Inch(0.5)
-    assert mapper.to(Inch(0.5)) == "0.5 in"
+    from_ = mapper.from_({"distance_between_lines": "0.5 in"})
 
-    mapper.validate("0.5 in")
+    assert from_ is not None
+    assert from_.kind == LineSpacingKind.DISTANCE_BETWEEN_LINES
+    assert from_.distance_between_lines == Inch(0.5)
 
-    for case in ["0 in", "1 in"]:
-        with pytest.raises(ValueError) as exc_info:
-            mapper.validate(case)
+    with pytest.raises(ValueError):
+        from_.lines_per_inch  # noqa
 
-        assert str(exc_info.value) == snapshot
+    from_ = mapper.from_({"distance_between_lines": "1 p"})
+
+    assert from_ is not None
+    assert from_.kind == LineSpacingKind.DISTANCE_BETWEEN_LINES
+    assert from_.distance_between_lines == Pica(1)
+
+    assert from_.lines_per_inch == 6
+
+    mapper.validate({"distance_between_lines": "0.5 in"})
+
+    with pytest.raises(ValueError) as exc_info:
+        mapper.validate({"distance_between_lines": "0.5"})
+
+    assert str(exc_info.value) == snapshot
 
 
 def test_lines_per_inch_mapper(snapshot) -> None:
-    mapper = LinesPerInchMapper()
+    mapper = LineSpacingMapper()
 
-    assert mapper.from_(6) == 6
-    assert mapper.from_(8) == 8
+    from_ = mapper.from_({"lines_per_inch": 8})
 
-    assert mapper.to(6) == 6
-    assert mapper.to(8) == 8
+    assert from_ is not None
+    assert from_.kind == LineSpacingKind.LINES_PER_INCH
+    assert from_.lines_per_inch == 8
+    assert from_.distance_between_lines == Inch(1 / 8)
 
-    mapper.validate(6)
-    mapper.validate(8)
+    from_ = mapper.from_({})
 
-    for case in [5, 7, 9, 2.2, "pony"]:
-        with pytest.raises(ValueError) as exc_info:
-            mapper.validate(case)
+    assert from_ is not None
+    assert from_.kind == LineSpacingKind.LINES_PER_INCH
+    assert from_.lines_per_inch == 6
+    assert from_.distance_between_lines == Pica(1)
 
-        assert str(exc_info.value) == snapshot
+    with pytest.raises(ValueError) as exc_info:
+        mapper.validate({"lines_per_inch": 7})
+
+    assert str(exc_info.value) == snapshot
 
 
 def test_quality_mapper(snapshot) -> None:

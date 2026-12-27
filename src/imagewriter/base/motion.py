@@ -27,9 +27,9 @@ def to_lines_per_inch(distance_between_lines: Distance) -> LinesPerInch:
 
     distance = distance_between_lines.into(Inch).vertical
 
-    if distance == (6 * VERTICAL_RESOLUTION):
+    if distance == (VERTICAL_RESOLUTION // 6):
         return 6
-    elif distance == (8 * VERTICAL_RESOLUTION):
+    elif distance == (VERTICAL_RESOLUTION // 8):
         return 8
 
     raise ValueError("Distance between lines must be either 1/6 in or 1/8 in")

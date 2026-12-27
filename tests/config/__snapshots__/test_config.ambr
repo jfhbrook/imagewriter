@@ -4,13 +4,16 @@
     auto_lf_after_cr=True,
     cr_insertion=True,
     dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
-    distance_between_lines=None,
     emoji_codes=True,
     include_eighth_data_bit=True,
     language=<Language.AMERICAN: 'American'>,
     left_margin=Inch(1.0),
     lf_when_line_full=True,
-    lines_per_inch=6,
+    line_spacing=LineSpacing(
+      distance_between_lines=Inch(0.16666666666666666),
+      kind=<LineSpacingKind.LINES_PER_INCH: 0>,
+      lines_per_inch=6,
+    ),
     page_length=Inch(11.0),
     paper_out_sensor=True,
     perforation_skip=True,
@@ -39,7 +42,8 @@
   language: American
   left_margin: 1 in
   lf_when_line_full: true
-  lines_per_inch: 6
+  line_spacing:
+    lines_per_inch: 6
   page_length: 11 in
   paper_out_sensor: true
   perforation_skip: true
@@ -63,13 +67,16 @@
     auto_lf_after_cr=False,
     cr_insertion=None,
     dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
-    distance_between_lines=Pica(1.0),
     emoji_codes=True,
     include_eighth_data_bit=True,
     language=None,
     left_margin=None,
     lf_when_line_full=True,
-    lines_per_inch=None,
+    line_spacing=LineSpacing(
+      distance_between_lines=Pica(1.0),
+      kind=<LineSpacingKind.DISTANCE_BETWEEN_LINES: 1>,
+      lines_per_inch=6,
+    ),
     page_length=None,
     paper_out_sensor=None,
     perforation_skip=True,
@@ -89,10 +96,12 @@
   - 1-6
   - 2-1
   - 2-2
-  distance_between_lines: 1 p
   emoji_codes: true
   include_eighth_data_bit: true
   lf_when_line_full: true
+  line_spacing:
+    distance_between_lines: !!python/object:imagewriter.base.units.Pica
+      value: 1.0
   perforation_skip: true
   port: /dev/ttyS0
   slashed_zero: false
@@ -100,23 +109,26 @@
   '''
 # ---
 # name: test_exclusive_config
-  'Can not set multiple of: distance_between_lines, lines_per_inch'
+  'Must set either distance_between_lines or lines_per_inch'
 # ---
 # name: test_incorrect_types_config
-  ConfigValueError('Unexpected configuration:\n\n- port: bool is not an instance of str\n\n- dip_switches: Unexpected dip switches: pony\n\n- left_margin: Invalid distance pony\n\n- page_length: Invalid distance pony\n\n- perforation_skip: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- tab_stops: Invalid distance pony\n\n- pitch: Value must be one of: Extended, Pica, Elite, Semicondensed, Condensed, Ultracondensed, Pica (Proportional), Elite (Proportional)\n\n- quality: Must be one of: Draft, Correspondence, NLQ\n\n- lines_per_inch: May only set 6 or 8 lines per inch\n\n- slashed_zero: str is not an instance of bool\n\n- emoji_codes: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- language: Value must be one of: American, British, German, French, Swedish, Italian, Spanish, Danish\n\n- lf_when_line_full: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- auto_lf_after_cr: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- cr_insertion: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- paper_out_sensor: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- print_commands: Value must either be ["CR"] or ["CR", "LF", "FF"]\n\n- software_select_response: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- include_eighth_data_bit: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n')
+  ConfigValueError('Unexpected configuration:\n\n- port: bool is not an instance of str\n\n- dip_switches: Unexpected dip switches: pony\n\n- left_margin: Invalid distance pony\n\n- page_length: Invalid distance pony\n\n- perforation_skip: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- tab_stops: Invalid distance pony\n\n- pitch: Value must be one of: Extended, Pica, Elite, Semicondensed, Condensed, Ultracondensed, Pica (Proportional), Elite (Proportional)\n\n- quality: Must be one of: Draft, Correspondence, NLQ\n\n- line_spacing: lines_per_inch must be 6 or 8\n\n- slashed_zero: str is not an instance of bool\n\n- emoji_codes: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- language: Value must be one of: American, British, German, French, Swedish, Italian, Spanish, Danish\n\n- lf_when_line_full: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- auto_lf_after_cr: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- cr_insertion: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- paper_out_sensor: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- print_commands: Value must either be ["CR"] or ["CR", "LF", "FF"]\n\n- software_select_response: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n- include_eighth_data_bit: str did not match any element in the union:\n    bool: is not an instance of bool\n    NoneType: is not an instance of NoneType\n')
 # ---
 # name: test_no_dip_switches_config
   Config(
     auto_lf_after_cr=False,
     cr_insertion=None,
     dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
-    distance_between_lines=None,
     emoji_codes=True,
     include_eighth_data_bit=True,
     language=None,
     left_margin=None,
     lf_when_line_full=True,
-    lines_per_inch=None,
+    line_spacing=LineSpacing(
+      distance_between_lines=Inch(0.16666666666666666),
+      kind=<LineSpacingKind.LINES_PER_INCH: 0>,
+      lines_per_inch=6,
+    ),
     page_length=None,
     paper_out_sensor=None,
     perforation_skip=True,
@@ -139,6 +151,8 @@
   emoji_codes: true
   include_eighth_data_bit: true
   lf_when_line_full: true
+  line_spacing:
+    lines_per_inch: 6
   perforation_skip: true
   port: /dev/ttyS0
   slashed_zero: false
@@ -150,13 +164,16 @@
     auto_lf_after_cr=False,
     cr_insertion=None,
     dip_switches=DIPSwitches(switches={<DIPSwitch.BAUD_RATE_1: '2-1'>, <DIPSwitch.BAUD_RATE_2: '2-2'>, <DIPSwitch.PITCH_1: '1-6'>}),
-    distance_between_lines=None,
     emoji_codes=True,
     include_eighth_data_bit=True,
     language=None,
     left_margin=None,
     lf_when_line_full=True,
-    lines_per_inch=None,
+    line_spacing=LineSpacing(
+      distance_between_lines=Inch(0.16666666666666666),
+      kind=<LineSpacingKind.LINES_PER_INCH: 0>,
+      lines_per_inch=6,
+    ),
     page_length=None,
     paper_out_sensor=None,
     perforation_skip=True,
@@ -179,6 +196,8 @@
   emoji_codes: true
   include_eighth_data_bit: true
   lf_when_line_full: true
+  line_spacing:
+    lines_per_inch: 6
   perforation_skip: true
   port: /dev/ttyS0
   slashed_zero: false

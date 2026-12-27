@@ -73,10 +73,9 @@ class LineSpacingWidget(widgets.HBox):
     def __init__(self: Self, client: Client) -> None:
         self.client = client
 
-        line_spacing = LineSpacing(
-            distance_between_lines=client.config.distance_between_lines,
-            lines_per_inch=client.config.lines_per_inch,
-        )
+        line_spacing = client.config.line_spacing
+
+        assert line_spacing is not None
 
         self.distance_between_lines = DistanceBetweenLinesWidget(line_spacing)
         self.lines_per_inch = LinesPerInchWidget(line_spacing)
