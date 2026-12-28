@@ -3,6 +3,7 @@ from typing import Protocol, Self
 import ipywidgets as widgets  # type: ignore
 
 from imagewriter.client import Client
+from imagewriter.widgets.base.switch import DIPSwitchesWidget
 from imagewriter.widgets.config.apply import ApplyWidget
 from imagewriter.widgets.config.attributes import SlashedZeroWidget
 from imagewriter.widgets.config.boundaries import LeftMarginWidget, PageLengthWidget
@@ -29,8 +30,6 @@ class ConfigCallback(Protocol):
 
 class ConfigWidget(widgets.VBox):
     def __init__(self: Self, client: Client) -> None:
-        # TODO: DIP switches
-
         self.port = PortWidget(client)
 
         connection = widgets.VBox([header("Connection"), self.port])
@@ -75,6 +74,7 @@ class ConfigWidget(widgets.VBox):
 
         common = widgets.VBox([connection, layout, formatting])
 
+        self.include_eighth_data_bit = IncludeEighthDataBitWidget(client)
         self.language = LanguageWidget(client)
         self.lf_when_line_full = LFWhenLineFullWidget(client)
         self.auto_lf_after_cr = AutoLFAfterCRWidget(client)
@@ -82,7 +82,6 @@ class ConfigWidget(widgets.VBox):
         self.print_commands = PrintCommandsWidget(client)
         self.paper_out_sensor = PaperOutSensorWidget(client)
         self.software_select_response = SoftwareSelectResponseWidget(client)
-        self.include_eighth_data_bit = IncludeEighthDataBitWidget(client)
 
         advanced = widgets.VBox(
             [
@@ -101,14 +100,16 @@ class ConfigWidget(widgets.VBox):
             ]
         )
 
+        self.dip_switches = DIPSwitchesWidget(client)
+
         self.apply = ApplyWidget(client)
 
         super().__init__(
             [
                 widgets.Accordion(
-                    titles=("Common Settings", "Advanced Settings"),
+                    titles=("Common Settings", "Advanced Settings", "DIP Switches"),
                     selected_index=0,
-                    children=[common, advanced],
+                    children=[common, advanced, self.dip_switches],
                 ),
                 self.apply,
             ]
