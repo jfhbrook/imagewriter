@@ -196,7 +196,7 @@ class SoftwareSwitches:
         if disabled:
             self.switches.add(SoftwareSwitch.SOFTWARE_SELECT_RESPONSE_DISABLED)
         else:
-            self.switches.remove(SoftwareSwitch.SOFTWARE_SELECT_RESPONSE_DISABLED)
+            self.switches.discard(SoftwareSwitch.SOFTWARE_SELECT_RESPONSE_DISABLED)
 
     @property
     def lf_when_line_full(self: Self) -> bool:
@@ -211,7 +211,7 @@ class SoftwareSwitches:
         if enabled:
             self.switches.add(SoftwareSwitch.LF_WHEN_LINE_FULL)
         else:
-            self.switches.remove(SoftwareSwitch.LF_WHEN_LINE_FULL)
+            self.switches.discard(SoftwareSwitch.LF_WHEN_LINE_FULL)
 
     @property
     def print_commands(self: Self) -> PrintCommands:
@@ -230,7 +230,7 @@ class SoftwareSwitches:
         if commands == PrintCommands.CR_LF_AND_FF:
             self.switches.add(SoftwareSwitch.PRINT_COMMANDS_INCLUDE_LF_FF)
         else:
-            self.switches.remove(SoftwareSwitch.PRINT_COMMANDS_INCLUDE_LF_FF)
+            self.switches.discard(SoftwareSwitch.PRINT_COMMANDS_INCLUDE_LF_FF)
 
     @property
     def auto_lf_after_cr(self: Self) -> bool:
@@ -245,7 +245,7 @@ class SoftwareSwitches:
         if enabled:
             self.switches.add(SoftwareSwitch.AUTO_LF_AFTER_CR)
         else:
-            self.switches.remove(SoftwareSwitch.AUTO_LF_AFTER_CR)
+            self.switches.discard(SoftwareSwitch.AUTO_LF_AFTER_CR)
 
     @property
     def slashed_zero(self: Self) -> bool:
@@ -260,7 +260,7 @@ class SoftwareSwitches:
         if enabled:
             self.switches.add(SoftwareSwitch.SLASHED_ZERO)
         else:
-            self.switches.remove(SoftwareSwitch.SLASHED_ZERO)
+            self.switches.discard(SoftwareSwitch.SLASHED_ZERO)
 
     @property
     def perforation_skip_disabled(self: Self) -> bool:
@@ -275,7 +275,7 @@ class SoftwareSwitches:
         if disabled:
             self.switches.add(SoftwareSwitch.PERFORATION_SKIP_DISABLED)
         else:
-            self.switches.remove(SoftwareSwitch.PERFORATION_SKIP_DISABLED)
+            self.switches.discard(SoftwareSwitch.PERFORATION_SKIP_DISABLED)
 
     @property
     def ignore_eighth_data_bit(self: Self) -> bool:
@@ -290,7 +290,7 @@ class SoftwareSwitches:
         if ignored:
             self.switches.add(SoftwareSwitch.IGNORE_EIGHTH_DATA_BIT)
         else:
-            self.switches.remove(SoftwareSwitch.IGNORE_EIGHTH_DATA_BIT)
+            self.switches.discard(SoftwareSwitch.IGNORE_EIGHTH_DATA_BIT)
 
     @classmethod
     def replace(cls: type[Self], self: Self, **changes: Any) -> Self:

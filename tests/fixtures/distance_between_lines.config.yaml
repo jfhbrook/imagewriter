@@ -1,2 +1,3 @@
 port: /dev/ttyS0
-distance_between_lines: "1 p"
+line_spacing:
+  distance_between_lines: "1 p"

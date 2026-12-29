@@ -1,27 +1,9 @@
 from typing import Protocol, Self
 
 import ipywidgets as widgets  # type: ignore
-from serial.tools.list_ports import comports
 
-from imagewriter.base.switch import DIPSwitches
-
-
-class SerialPortWidget(widgets.Dropdown):
-    def __init__(self: Self, port: str) -> None:
-        ports: list[str] = [port.device for port in comports()]
-
-        super().__init__(
-            options=ports, value=port, description="Serial Port:", disabled=False
-        )
-
-    @property
-    def port(self: Self) -> str:
-        assert isinstance(self.value, str)
-        return self.value
-
-    @port.setter
-    def port(self: Self, port: str) -> None:
-        self.value = port
+from imagewriter.client import Client
+from imagewriter.widgets.config.serial import PortWidget
 
 
 class SerialConnectButtonWidget(widgets.Button):
@@ -74,9 +56,8 @@ class SerialCallback(Protocol):
 
 
 class SerialWidget(widgets.VBox):
-    def __init__(self: Self, port: str, dip_switches: DIPSwitches) -> None:
-        self._dip_switches = dip_switches
-        self._port_widget = SerialPortWidget(port)
+    def __init__(self: Self, client: Client) -> None:
+        self._port_widget = PortWidget(client)
 
         self._connect_button = SerialConnectButtonWidget()
         self._status_widget = SerialStatusWidget()

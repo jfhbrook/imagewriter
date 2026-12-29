@@ -16,6 +16,7 @@ from imagewriter.base.switch import (
     SoftwareSwitches,
 )
 from imagewriter.base.units import Inch
+from imagewriter.client import Client
 from imagewriter.config import Config
 from imagewriter.connection import Connection
 from imagewriter.container import Container
@@ -156,9 +157,14 @@ def hello_world(character_encoder: CharacterEncoder) -> list[Command]:
 
 @pytest.fixture
 def test_page(container: Container) -> _TestPage:
-    return container.test_page()
+    return _TestPage(container)
 
 
 @pytest.fixture
 def pandoc_markdown() -> str:
     return importlib.resources.read_text(__name__, "fixtures/test_pandoc.md")
+
+
+@pytest.fixture
+def client(container) -> Client:
+    return Client(container)

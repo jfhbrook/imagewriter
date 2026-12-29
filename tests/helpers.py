@@ -4,11 +4,11 @@ from pathlib import Path
 from typing import Any, Self, cast
 from unittest.mock import Mock
 
-from imagewriter.config import Config
+from imagewriter.config import Config as _Config
 from imagewriter.serial import BaudRate, Serial, SerialProtocol
 
 
-class TestConfig(Config):
+class Config(_Config):
     @property
     def as_written(self: Self) -> str:
         with tempfile.NamedTemporaryFile() as tmp:
@@ -20,26 +20,26 @@ class TestConfig(Config):
 
 
 class ConfigFixture:
-    def _get(self: Self, name: str) -> TestConfig:
+    def _get(self: Self, name: str) -> Config:
         with importlib.resources.path(__name__, f"fixtures/{name}.config.yaml") as path:
-            return TestConfig.load(path)
+            return Config.load(path)
 
-    def well_formed(self: Self) -> TestConfig:
+    def well_formed(self: Self) -> Config:
         return self._get("well_formed")
 
-    def complete(self: Self) -> TestConfig:
+    def complete(self: Self) -> Config:
         return self._get("complete")
 
-    def incorrect_types(self: Self) -> TestConfig:
+    def incorrect_types(self: Self) -> Config:
         return self._get("incorrect_types")
 
-    def no_dip_switches(self: Self) -> TestConfig:
+    def no_dip_switches(self: Self) -> Config:
         return self._get("no_dip_switches")
 
-    def exclusive(self: Self) -> TestConfig:
+    def exclusive(self: Self) -> Config:
         return self._get("exclusive")
 
-    def distance_between_lines(self: Self) -> TestConfig:
+    def distance_between_lines(self: Self) -> Config:
         return self._get("distance_between_lines")
 
 

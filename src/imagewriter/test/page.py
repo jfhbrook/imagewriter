@@ -1,15 +1,16 @@
 import importlib.resources
 from collections.abc import Callable, Generator
 from contextlib import AbstractContextManager, contextmanager
+from dataclasses import replace
 from enum import Enum
 from typing import Any, Self
 
 from imagewriter.base.character import Language, MouseTextCharacter
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.quality import Quality
-from imagewriter.base.settings import Settings
 from imagewriter.encoding import Command
-from imagewriter.render import PandocRenderer, RichTextBuilder
+
+Container = Any
 
 # A markdown test page
 MARKDOWN: str = importlib.resources.read_text(__name__, "./test.md")
@@ -64,20 +65,13 @@ class TestPage:
     Print test pages.
     """
 
-    def __init__(
-        self: Self, rich_text_builder: RichTextBuilder, pandoc_renderer: PandocRenderer
-    ) -> None:
-        # TODO: Serious shenanigans are afoot here. A better pattern is needed.
-        self.builder = rich_text_builder
-        self.pandoc = pandoc_renderer
+    def __init__(self: Self, container: Container) -> None:
+        config = container.config()
+        config = replace(config, emoji_codes=False)
 
-        settings = Settings.replace(self.builder.settings)
-
-        settings.quality = Quality.NEAR_LETTER_QUALITY
-        settings.emoji_codes = False
-
-        Settings.apply(self.builder.settings, settings)
-        Settings.apply(self.pandoc.settings, settings)
+        with container.config.override(config):
+            self.builder = container.rich_text_builder()
+            self.pandoc = container.pandoc_renderer()
 
         self._standalone: bool = True
 

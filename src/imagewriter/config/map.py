@@ -3,7 +3,7 @@ from typing import Any, Protocol, Self, TypeGuard
 
 from parsy import ParseError, alt, regex, seq, string, whitespace  # type: ignore
 
-from imagewriter.base.motion import is_lines_per_inch
+from imagewriter.base.motion import LineSpacing, LineSpacingKind, is_lines_per_inch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import DIPSwitch, DIPSwitches
@@ -194,50 +194,50 @@ class TabStopsMapper(Mapper[list[str], list[Distance]]):
             self._mapper.validate(v)
 
 
-class DistanceBetweenLinesMapper(DistanceMapper):
-    def from_(self: Self, value: str | None) -> Distance | None:
-        return self._from(value)
+class LineSpacingMapper(Mapper[dict[str, Any], LineSpacing]):
+    _mapper = DistanceMapper()
+
+    def from_(self: Self, value: dict[str, Any] | None) -> LineSpacing | None:
+        kwargs = self._kwargs(value)
+        return LineSpacing(**kwargs)
+
+    def to(self: Self, value: LineSpacing) -> dict[str, Any]:
+        if value.kind == LineSpacingKind.LINES_PER_INCH:
+            return {"lines_per_inch": value.lines_per_inch}
+        return {"distance_between_lines": value.distance_between_lines}
 
     def validate(self: Self, value: Any) -> None:
-        self._from(value)
+        self._kwargs(value)
 
-    def _from(self: Self, value: str | None) -> Distance | None:
-        distance = super().from_(value)
-
-        self._validate(distance)
-
-        return distance
-
-    def _validate(self: Self, value: Distance | None) -> None:
+    def _kwargs(self: Self, value: dict[str, Any] | None) -> dict[str, Any]:
         if value is None:
-            return
+            return {}
 
-        distance = value.into(Inch).value * 144
+        assert isinstance(value, dict)
 
-        if distance < 1 or distance > 99:
-            raise ValueError(
-                "Distance between lines must be between 1/144 in and 99/144 in"
+        extra: dict[str, Any] = dict(value)
+        result: dict[str, Any] = {}
+
+        if "distance_between_lines" in extra:
+            distance_between_lines = extra.pop("distance_between_lines")
+
+            self._mapper.validate(distance_between_lines)
+
+            result["distance_between_lines"] = self._mapper.from_(
+                distance_between_lines
             )
 
+        if "lines_per_inch" in extra:
+            lines_per_inch = extra.pop("lines_per_inch")
+            if is_lines_per_inch(lines_per_inch):
+                result["lines_per_inch"] = lines_per_inch
+            else:
+                raise ValueError("lines_per_inch must be 6 or 8")
 
-class LinesPerInchMapper(Mapper[int, int]):
-    def from_(self: Self, value: int | None) -> int | None:
-        if value is None:
-            return None
+        if extra:
+            raise ValueError(f"Unknown arguments: {', '.join(extra.keys())}")
 
-        self.validate(value)
-
-        return value
-
-    def to(self: Self, value: int) -> int:
-        return value
-
-    def validate(self: Self, value: Any) -> None:
-        if value is None:
-            return
-
-        if not (isinstance(value, int) and is_lines_per_inch(value)):
-            raise ValueError("May only set 6 or 8 lines per inch")
+        return result
 
 
 class QualityMapper(Mapper[str, Quality]):

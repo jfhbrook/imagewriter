@@ -9,7 +9,7 @@ from serial.tools.list_ports import comports
 from typeguard import TypeCheckError, check_type
 
 from imagewriter.base.character import Language
-from imagewriter.base.motion import LinesPerInch
+from imagewriter.base.motion import LineSpacing
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
@@ -19,48 +19,37 @@ from imagewriter.base.switch import (
 from imagewriter.base.units import Distance
 from imagewriter.config.error import ConfigValueError, ErrorInfo
 from imagewriter.config.field_ import F
-from imagewriter.config.log import log_extra_fields, log_file_not_found, logger
+from imagewriter.config.log import log_extra_fields, log_file_not_found
 from imagewriter.config.map import (
     DIPSwitchMapper,
-    DistanceBetweenLinesMapper,
     DistanceMapper,
     EnumMapper,
-    LinesPerInchMapper,
+    LineSpacingMapper,
     PrintCommandsMapper,
     QualityMapper,
     TabStopsMapper,
 )
-from imagewriter.config.path import CONFIG_FILE_PATHS, DEFAULT_CONFIG_FILE_PATH
+from imagewriter.config.path import DEFAULT_CONFIG_FILE_PATH, eligible_config_paths
 
 
 def find_config_path(env: Mapping[str, str] = os.environ) -> Path:
     """
     Find a config file path with the following logic:
 
-    - If the `IMAGEWRITER_CONFIG` environment variable is defined,
-    use that path
-    - Check for `~/.config/imagewriter/config.{yaml|yml}`
-    - Check for `/etc/imagewriter/config.{yaml|yml}`
-    - Return `~/.config/imagewriter/config.yaml`
+    - Return the first of the following paths that exists:
+      - The path in the `IMAGEWRITER_CONFIG` environment variable, if defined
+      - `~/.config/imagewriter/config.{yaml|yml}`
+      - `/etc/imagewriter/config.{yaml|yml}`
+    - Otherwise, return `~/.config/imagewriter/config.yaml`
 
     The returned path is not guaranteed to exist, as it may be used for saving a new
     config file.
     """
 
-    paths = (
-        [Path(env["IMAGEWRITER_CONFIG"])]
-        if "IMAGEWRITER_CONFIG" in env
-        else CONFIG_FILE_PATHS
-    )
-
-    for path in paths:
-        try:
-            with open(str(path), "r"):
-                return path
-        except FileNotFoundError:
-            continue
-
-    log_file_not_found()
+    for path in eligible_config_paths(env):
+        if path.exists():
+            return path
+        continue
 
     return DEFAULT_CONFIG_FILE_PATH
 
@@ -84,53 +73,54 @@ class Config:
     """
 
     port: str = field(default_factory=default_port)
-    include_eighth_data_bit: bool | None = field(
-        default=True, metadata={"setting": True}
-    )
 
     dip_switches: DIPSwitches = field(
         default_factory=DIPSwitches.defaults, metadata={"mapper": DIPSwitchMapper()}
     )
 
-    software_select_response: bool | None = field(
-        default=None, metadata={"setting": True}
-    )
-    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
-    print_commands: PrintCommands | None = field(
-        default=PrintCommands.CR_LF_AND_FF,
-        metadata={"setting": True, "mapper": PrintCommandsMapper()},
-    )
-    auto_lf_after_cr: bool | None = field(default=False, metadata={"setting": True})
-    slashed_zero: bool = field(default=False, metadata={"setting": True})
-    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
-
+    # Page Settings
     left_margin: Distance | None = field(
         default=None, metadata={"setting": True, "mapper": DistanceMapper()}
     )
     page_length: Distance | None = field(
         default=None, metadata={"setting": True, "mapper": DistanceMapper()}
     )
-    pitch: Pitch | None = field(
-        default=None, metadata={"setting": True, "mapper": EnumMapper(Pitch)}
-    )
+    perforation_skip: bool | None = field(default=True, metadata={"setting": True})
     tab_stops: list[Distance] | None = field(
         default_factory=list, metadata={"setting": True, "mapper": TabStopsMapper()}
     )
-    distance_between_lines: Distance | None = field(
-        default=None, metadata={"setting": True, "mapper": DistanceBetweenLinesMapper()}
+
+    # Formatting
+    pitch: Pitch | None = field(
+        default=None, metadata={"setting": True, "mapper": EnumMapper(Pitch)}
     )
-    lines_per_inch: LinesPerInch | None = field(
-        default=None, metadata={"mapper": LinesPerInchMapper()}
-    )
-    cr_insertion: bool | None = field(default=None, metadata={"setting": True})
-    paper_out_sensor: bool | None = field(default=None, metadata={"setting": True})
     quality: Quality | None = field(
         default=Quality.NEAR_LETTER_QUALITY,
         metadata={"setting": True, "mapper": QualityMapper()},
     )
+    line_spacing: LineSpacing | None = field(
+        default=None, metadata={"setting": True, "mapper": LineSpacingMapper()}
+    )
+    slashed_zero: bool = field(default=False, metadata={"setting": True})
     emoji_codes: bool | None = field(default=True, metadata={"setting": True})
+
+    # Advanced
     language: Language | None = field(
         default=None, metadata={"setting": True, "mapper": EnumMapper(Language)}
+    )
+    lf_when_line_full: bool | None = field(default=True, metadata={"setting": True})
+    auto_lf_after_cr: bool | None = field(default=False, metadata={"setting": True})
+    cr_insertion: bool | None = field(default=None, metadata={"setting": True})
+    paper_out_sensor: bool | None = field(default=None, metadata={"setting": True})
+    print_commands: PrintCommands | None = field(
+        default=PrintCommands.CR_LF_AND_FF,
+        metadata={"setting": True, "mapper": PrintCommandsMapper()},
+    )
+    software_select_response: bool | None = field(
+        default=None, metadata={"setting": True}
+    )
+    include_eighth_data_bit: bool | None = field(
+        default=True, metadata={"setting": True}
     )
 
     @classmethod
@@ -145,8 +135,8 @@ class Config:
             with open(str(path), "r") as f:
                 config = yaml.load(f, Loader=yaml.Loader)
             return cls._from_yaml(config)
-        except FileNotFoundError as exc:
-            logger.debug(exc, path=path)
+        except FileNotFoundError:
+            log_file_not_found()
         return cls()
 
     @classmethod

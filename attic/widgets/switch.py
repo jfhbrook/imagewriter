@@ -3,6 +3,7 @@ from typing import Self
 import ipywidgets as widgets  # type: ignore
 
 from imagewriter.base.switch import DIPSwitches
+from imagewriter.client import Client
 from imagewriter.widgets.base import Label
 
 
@@ -38,7 +39,8 @@ def protocol(switches: DIPSwitches) -> str:
 
 
 class DIPSwitchWidget(widgets.VBox):
-    def __init__(self: Self, dip_switches: DIPSwitches) -> None:
+    def __init__(self: Self, client: Client) -> None:
+        dip_switches = client.dip_switches
         self.dip_switches = dip_switches
 
         self._language = widgets.Label(value=language(dip_switches))

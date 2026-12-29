@@ -1,5 +1,6 @@
+from collections.abc import Iterator
 from enum import Enum
-from typing import Self
+from typing import Any, Self
 
 from tabulate import tabulate
 
@@ -34,7 +35,7 @@ class DIPSwitch(Enum):
     OPTION_CARD = "2-4"
 
 
-DESCRIPTIONS: dict[DIPSwitch, str] = {
+DIP_SWITCH_DESCRIPTIONS: dict[DIPSwitch, str] = {
     DIPSwitch.LANGUAGE_1: "Language 1",
     DIPSwitch.LANGUAGE_2: "Language 2",
     DIPSwitch.LANGUAGE_3: "Language 3",
@@ -57,7 +58,7 @@ def table(switches: DIPSwitches) -> list[list[str]]:
         else:
             value = "OFF"
 
-        description = DESCRIPTIONS[switch]
+        description = DIP_SWITCH_DESCRIPTIONS[switch]
 
         return [switch.value, value, description]
 
@@ -75,6 +76,34 @@ class DIPSwitches:
 
     def __init__(self: Self, switches: set[DIPSwitch]) -> None:
         self.switches = switches
+
+    def add(self: Self, value: DIPSwitch) -> Self:
+        switches = set(self.switches)
+        switches.add(value)
+        return self.__class__(switches)
+
+    def remove(self: Self, value: DIPSwitch) -> Self:
+        switches = set(self.switches)
+        switches.remove(value)
+        return self.__class__(switches)
+
+    def discard(self: Self, value: DIPSwitch) -> Self:
+        switches = set(self.switches)
+        switches.discard(value)
+        return self.__class__(switches)
+
+    def __contains__(self: Self, value: Any) -> bool:
+        return value in self.switches
+
+    def __eq__(self: Self, other: object) -> bool:
+        if not isinstance(other, DIPSwitches):
+            return False
+        return self.switches == other.switches
+
+    def __iter__(self: Self) -> Iterator[DIPSwitch]:
+        switches = list(self.switches)
+        switches.sort(key=lambda sw: sw.value)
+        return iter(switches)
 
     @property
     def language(self: Self) -> Language:

@@ -14,7 +14,8 @@ page_length: pony
 pitch: pony
 tab_stops:
 - pony
-lines_per_inch: 7
+line_spacing:
+  lines_per_inch: 7
 cr_insertion: pony
 paper_out_sensor: pony
 quality: pony

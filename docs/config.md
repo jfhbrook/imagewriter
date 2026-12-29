@@ -6,9 +6,8 @@ The `imagewriter` library loads and writes configuration to and from a YAML file
 
 This software chooses the file location based on the following logic:
 
-- If the `IMAGEWRITER_CONFIG` environment variable is defined,
-use that path
 - Return the first of the following paths that exists:
+  - The path in the `IMAGEWRITER_CONFIG` environment variable, if defined
   - `~/.config/imagewriter/config.{yaml|yml}`
   - `/etc/imagewriter/config.{yaml|yml}`
 - Otherwise, return `~/.config/imagewriter/config.yaml`

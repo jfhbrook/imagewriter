@@ -3,8 +3,8 @@ from imagewriter.encoding.base import Command
 from imagewriter.encoding.boundaries import SetLeftMargin, SetPageLength
 from imagewriter.encoding.motion import (
     SetCRInsertion,
-    SetDistanceBetweenLines,
     reset_tabs,
+    set_line_spacing,
     to_tab_stops,
 )
 from imagewriter.encoding.paper import SetPaperOutSensor
@@ -22,6 +22,6 @@ def apply_settings(settings: Settings) -> list[Command]:
         SetQuality(settings.quality),
         SetLeftMargin(settings.left_margin, settings.pitch),
         SetPageLength(settings.page_length),
-        SetDistanceBetweenLines(settings.distance_between_lines),
+        set_line_spacing(settings.line_spacing),
         *reset_tabs(to_tab_stops(settings.tab_stops, settings.pitch)),
     ]

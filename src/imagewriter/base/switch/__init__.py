@@ -3,7 +3,7 @@ Representations of state for both the ImageWriter II's physical DIP switches and
 in-memory software switches.
 """
 
-from imagewriter.base.switch.dip import DIPSwitch, DIPSwitches
+from imagewriter.base.switch.dip import DIP_SWITCH_DESCRIPTIONS, DIPSwitch, DIPSwitches
 from imagewriter.base.switch.software import (
     SoftwareSwitch,
     SoftwareSwitches,
@@ -11,6 +11,7 @@ from imagewriter.base.switch.software import (
 )
 
 __all__ = [
+    "DIP_SWITCH_DESCRIPTIONS",
     "DIPSwitch",
     "DIPSwitches",
     "SoftwareSwitch",
