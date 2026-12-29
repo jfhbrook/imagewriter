@@ -254,7 +254,7 @@
   'ClearAllTabs()'
 # ---
 # name: test_repr_command[close many tabs-command4]
-  "ClearManyTabs(TabStops(['4', '8', '12'], pitch=None))"
+  'ClearManyTabs([4, 8, 12])'
 # ---
 # name: test_repr_command[close software switches-command5]
   'CloseSoftwareSwitches([0b00000011, 0b00000000])'
@@ -404,10 +404,10 @@
   'SetLeftMargin(12)'
 # ---
 # name: test_repr_command[set many tabs-command44]
-  "SetManyTabs(TabStops(['4', '8', '12'], pitch=None))"
+  'SetManyTabs([4, 8, 12])'
 # ---
 # name: test_repr_command[set one tab-command47]
-  'SetOneTab(TabStop(16, pitch=None))'
+  'SetOneTab(16)'
 # ---
 # name: test_repr_command[set open software switches-command61]
   'SetSoftwareSwitches(False, [0b00000011, 0b00000000])'

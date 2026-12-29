@@ -4,6 +4,7 @@ from typing import Self
 
 from imagewriter.base.character import Language, Text
 from imagewriter.base.color import Color
+from imagewriter.base.motion import tab_stops
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings import Settings
@@ -42,7 +43,6 @@ from imagewriter.encoding import (
     SetQuality,
     Space,
     TabLengthError,
-    TabStops,
     apply_settings,
     cr_lf,
     reset_tabs,
@@ -101,19 +101,21 @@ class RichTextBuilder:
     # Tab settings.
     #
 
-    def tab_stops(self: Self, tab_stops: Sequence[Length]) -> Self:
+    def tab_stops(self: Self, stops: Sequence[Length]) -> Self:
         """
         Set tab stops.
         """
 
-        self._settings.tab_stops = list(tab_stops)
+        self._settings.tab_stops = list(stops)
 
         if not self._has_header:
             # Tab stops are included in the header.
             self._write_header()
         else:
             # Otherwise, we just reset the tabs.
-            self._commands += reset_tabs(TabStops(tab_stops, self._settings.pitch))
+            self._commands += reset_tabs(
+                tab_stops(self._settings.tab_stops, self._settings.pitch)
+            )
 
         return self
 
