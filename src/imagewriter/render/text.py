@@ -42,11 +42,11 @@ from imagewriter.encoding import (
     SetQuality,
     Space,
     TabLengthError,
+    TabStops,
     apply_settings,
     cr_lf,
     reset_tabs,
     set_language,
-    to_tab_stops,
 )
 
 
@@ -113,7 +113,7 @@ class RichTextBuilder:
             self._write_header()
         else:
             # Otherwise, we just reset the tabs.
-            self._commands += reset_tabs(to_tab_stops(tab_stops, self._settings.pitch))
+            self._commands += reset_tabs(TabStops(tab_stops, self._settings.pitch))
 
         return self
 

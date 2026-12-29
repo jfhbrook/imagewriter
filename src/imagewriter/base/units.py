@@ -11,7 +11,7 @@ Attributes:
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import Any, Self, TypeVar
+from typing import Self, TypeVar
 
 from imagewriter.base.pitch import Pitch
 
@@ -75,8 +75,12 @@ class Distance(ABC):
         return int(self.inches * VERTICAL_RESOLUTION)
 
     @classmethod
-    def from_vertical(cls: type[Self], vertical: int) -> Distance:
-        return Inch(vertical / VERTICAL_RESOLUTION)
+    def from_vertical(cls: type[Self], vertical: int) -> Self:
+        """
+        Convert from vertical increments to a unit.
+        """
+
+        return Inch(vertical / VERTICAL_RESOLUTION).into(cls)
 
     def horizontal_dpi(self: Self, pitch: Pitch) -> int:
         """
@@ -105,26 +109,35 @@ class Distance(ABC):
 
     def __eq__(self: Self, other: object) -> bool:
         if not isinstance(other, Distance):
-            raise ValueError("Can only compare to other Distances")  # noqa
+            return False
 
         return str(self.__class__.from_(other)) == str(self)
 
-    def __mul__(self: Self, other: Any) -> Self:
+    def __lt__(self: Self, other: object) -> bool:
+        if not isinstance(other, Distance):
+            raise NotImplementedError(
+                f"Operation not implemented between {self.__class__.__name__} and "
+                f"{other.__class__.__name__}"
+            )
+
+        return self.inches < other.inches
+
+    def __mul__(self: Self, other: object) -> Self:
         if isinstance(other, (int, float)):
             return self.__class__(self.value * other)
 
         raise ValueError("Value must be an int or float")
 
-    def __rmul__(self: Self, other: Any) -> Self:
+    def __rmul__(self: Self, other: object) -> Self:
         return self.__mul__(other)
 
-    def __truediv__(self: Self, other: Any) -> Self:
+    def __truediv__(self: Self, other: object) -> Self:
         if isinstance(other, (int, float)):
             return self.__class__(self.value / other)
 
         raise ValueError("Value must be an int or float")
 
-    def __floordiv__(self: Self, other: Any) -> Self:
+    def __floordiv__(self: Self, other: object) -> Self:
         if isinstance(other, (int, float)):
             return self.__class__(self.value // other)
 

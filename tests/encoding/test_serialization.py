@@ -67,6 +67,8 @@ from imagewriter.encoding import (
     SetSpacing,
     SetUnidirectionalPrinting,
     Space,
+    TabStop,
+    TabStops,
     set_language,
 )
 
@@ -84,7 +86,7 @@ COMMANDS: list[tuple[str, Command]] = [
     ("raw bytes", Bytes(b"hello")),
     ("cancel current line", CANCEL_CURRENT_LINE),
     ("clear all tabs", CLEAR_ALL_TABS),
-    ("close many tabs", ClearManyTabs([4, 8, 12])),
+    ("close many tabs", ClearManyTabs(TabStops([4, 8, 12]))),
     (
         "close software switches",
         CloseSoftwareSwitches({SoftwareSwitch.LANGUAGE_1, SoftwareSwitch.LANGUAGE_2}),
@@ -137,10 +139,10 @@ COMMANDS: list[tuple[str, Command]] = [
     ("disable line feed when line full", SetLFWhenLineFull(False)),
     ("set 6 lines per inch", SetLinesPerInch(6)),
     ("set 8 lines per inch", SetLinesPerInch(8)),
-    ("set many tabs", SetManyTabs([4, 8, 12])),
+    ("set many tabs", SetManyTabs(TabStops([4, 8, 12]))),
     ("set custom character width to 8", SetMaxCustomCharacterWidth(8)),
     ("set custom character width to 16", SetMaxCustomCharacterWidth(16)),
-    ("set one tab", SetOneTab(16)),
+    ("set one tab", SetOneTab(TabStop(16))),
     ("set page length to 12", SetPageLength(12)),
     ("set page length to 11", SetPageLength(Inch(11))),
     ("enable paper out sensor", SetPaperOutSensor(True)),
