@@ -42,8 +42,6 @@ from imagewriter.encoding.motion.tab import (
     SetManyTabs,
     SetOneTab,
     TabLengthError,
-    TabStop,
-    TabStops,
     reset_tabs,
 )
 
@@ -174,8 +172,6 @@ __all__: list[str] = [
     "SetTopOfForm",
     "SetUnidirectionalPrinting",
     "TabLengthError",
-    "TabStop",
-    "TabStops",
     "cr_lf",
     "reset_tabs",
 ]

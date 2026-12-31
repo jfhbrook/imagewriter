@@ -10,13 +10,33 @@ Attributes:
 """
 
 from abc import ABC, abstractmethod
-from typing import Self, TypeVar
+from typing import Protocol, Self, TypeVar
 
 from imagewriter.base.pitch import Pitch
 
 VERTICAL_RESOLUTION = 144  # Per inch
 
 D = TypeVar("D", bound="Distance")
+
+
+class Unit(Protocol):
+    @property
+    def inches(self: Self) -> float: ...
+
+    @property
+    def centimeters(self: Self) -> float: ...
+
+    @property
+    def millimeters(self: Self) -> float: ...
+
+    @property
+    def points(self: Self) -> float: ...
+
+    @property
+    def picas(self: Self) -> float: ...
+
+    @property
+    def vertical(self: Self) -> int: ...
 
 
 class Distance(ABC):
@@ -301,6 +321,30 @@ class PitchUnit(ABC):
     @abstractmethod
     def name(self: Self) -> str:
         raise NotImplementedError("name")
+
+    @property
+    def inches(self: Self) -> float:
+        return self.into(Inch).value
+
+    @property
+    def centimeters(self: Self) -> float:
+        return self.into(Centimeter).value
+
+    @property
+    def millimeters(self: Self) -> float:
+        return self.into(Centimeter).value
+
+    @property
+    def points(self: Self) -> float:
+        return self.into(Centimeter).value
+
+    @property
+    def picas(self: Self) -> float:
+        return self.into(Pica).value
+
+    @property
+    def vertical(self: Self) -> int:
+        return self.into(Vertical).vertical
 
     @classmethod
     def from_(cls: type[Self], from_: Distance | PitchUnit, pitch: Pitch) -> Self:

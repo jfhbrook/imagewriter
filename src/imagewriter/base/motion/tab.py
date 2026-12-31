@@ -1,106 +1,89 @@
-from collections.abc import Iterator, Sequence
-from typing import Self, cast
+from collections.abc import Sequence
+from typing import Self
 
 from imagewriter.base.boundaries import PAGE_WIDTH
 from imagewriter.base.pitch import Pitch
-from imagewriter.base.units import Distance, Inch
+from imagewriter.base.units import CharacterCount, Distance
 
 MAX_TAB_STOPS = 32
 
 
-RawTabStop = int
-
-
-class DistanceTabStop:
+class TabStop(CharacterCount):
     """
-    A validated tab stops, as per page 65 of the ImageWriter II Technical Reference
-    Manual.
-    """
+    A tab stop. A tab stop may either be a distance or a character count.
 
-    def __init__(
-        self: Self, stop: Distance, pitch: Pitch, index: int | None = None
-    ) -> None:
-        self.index = index
-        self.pitch = pitch
-        self.value = int(stop.inches * pitch.characters_per_inch)
-        self._distance_cls = stop.__class__
-
-        self._validate()
-
-    def distance(self: Self, cls: type[Distance] | None = None) -> Distance:
-        """
-        The tab stop's distance in units.
-        """
-
-        _cls = cls if cls is not None else self._distance_cls
-
-        return Inch(self.value / self.pitch.characters_per_inch).into(_cls)
-
-    def _validate(self: Self) -> None:
-        inches = self.distance()
-
-        if inches > PAGE_WIDTH:
-            index = f" {self.index} " if self.index is None else " "
-            raise ValueError(f"Tab stop{index}must be under {PAGE_WIDTH} (is {inches})")
-
-    def __str__(self: Self) -> str:
-        return f"TabStop({self.distance()}, pitch={self.pitch})"
-
-
-TabStop = RawTabStop | DistanceTabStop
-
-
-def tab_stop(stop: Distance | int, pitch: Pitch | None, index: int) -> TabStop:
-    if isinstance(stop, Distance):
-        assert pitch is not None
-        return DistanceTabStop(stop, pitch, index)
-    return stop
-
-
-def tab_stop_value(stop: TabStop) -> int:
-    if isinstance(stop, DistanceTabStop):
-        return stop.value
-    return stop
-
-
-class DistanceTabStops:
-    """
-    Validated tab stops, as per page 65 of the ImageWriter II Technical Reference
-    Manual.
+    Tab stops are documented on page 65 of the Imagewriter II Technical
+    Reference Manual.
     """
 
     def __init__(
-        self: Self, stops: Sequence[Distance | int], pitch: Pitch | None = None
+        self: Self, value: Distance | int, pitch: Pitch, index: int | None = None
     ) -> None:
-        self.stops = sorted(
-            [tab_stop(stop, pitch, index=i) for i, stop in enumerate(stops)],
-            key=tab_stop_value,
-        )
+        if isinstance(value, Distance):
+            count = CharacterCount.from_(value, pitch=pitch)
+        else:
+            count = CharacterCount(value, pitch=pitch)
 
-        self.pitch = pitch
+        super().__init__(count.value, pitch)
 
-        self._validate()
+        self.validate(index)
 
-    def _validate(self: Self) -> None:
-        count = len(self.stops)
+    def validate(self: Self, index: int | None = None) -> None:
+        """
+        Validate a tab stop. Tab stops must be less than the width of the page in
+        characters.
+        """
 
-        if count > MAX_TAB_STOPS:
+        if self > PAGE_WIDTH:
             raise ValueError(
-                f"There may only be up to {MAX_TAB_STOPS} tab stops (have {count})"
+                "Tab stop"
+                + (f" {index}" if index is not None else " ")
+                + "must be under {PAGE_WIDTH} (is {value.inches})"
             )
 
-    def __iter__(self: Self) -> Iterator:
-        return iter(self.stops)
 
-    def __str__(self: Self) -> str:
-        return f"TabStops({self.stops}, pitch={self.pitch})"
+def validate_tab_stop_count(stops: list[TabStop]) -> None:
+    """
+    Validate the total count of tab stops. The ImageWriter II only supports up to 32
+    total configured tab stops.
+    """
+
+    count = len(stops)
+
+    if count > MAX_TAB_STOPS:
+        raise ValueError(
+            f"There may only be up to {MAX_TAB_STOPS} tab stops (have {count})"
+        )
 
 
-TabStops = list[RawTabStop] | DistanceTabStops
+def tab_stops(stops: Sequence[Distance | int], pitch: Pitch) -> list[TabStop]:
+    """
+    Convert a sequences of distances or character counts into tab stops.
+    """
+
+    _stops = sorted(
+        [TabStop(stop, pitch=pitch, index=i) for i, stop in enumerate(stops)]
+    )
+
+    validate_tab_stop_count(_stops)
+
+    return _stops
 
 
-def tab_stops(stops: list[Distance | int], pitch: Pitch | None = None) -> TabStops:
-    if all(isinstance(st, int) for st in stops):
-        return cast(list[RawTabStop], stops)
+def validate_tab_stops(stops: list[TabStop]) -> None:
+    """
+    Validate a list of tab stops.
+    """
 
-    return DistanceTabStops(stops, pitch)
+    for stop in stops:
+        stop.validate()
+
+    validate_tab_stop_count(stops)
+
+
+def change_tab_stop_pitch(stops: list[TabStop], pitch: Pitch) -> list[TabStop]:
+    """
+    Change the pitch across a list of tab stops.
+    """
+
+    return [stop.at(pitch) for stop in stops]

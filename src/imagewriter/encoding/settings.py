@@ -1,4 +1,3 @@
-from imagewriter.base.motion import tab_stops
 from imagewriter.base.settings import Settings
 from imagewriter.encoding.base import Command
 from imagewriter.encoding.boundaries import SetLeftMargin, SetPageLength
@@ -23,5 +22,5 @@ def apply_settings(settings: Settings) -> list[Command]:
         SetLeftMargin(settings.left_margin, settings.pitch),
         SetPageLength(settings.page_length),
         SetDistanceBetweenLines(settings.distance_between_lines),
-        *reset_tabs(tab_stops(settings.tab_stops, settings.pitch)),
+        *reset_tabs(settings.tab_stops, settings.pitch),
     ]

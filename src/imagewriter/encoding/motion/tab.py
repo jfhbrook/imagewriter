@@ -1,9 +1,10 @@
+from collections.abc import Iterator, Sequence
 from typing import Self
 
-from imagewriter.base.motion import TabStop, TabStops, tab_stop_value
+from imagewriter.base.motion.tab import TabStop, tab_stops, validate_tab_stop_count
+from imagewriter.base.pitch import Pitch
+from imagewriter.base.units import CharacterCount, Distance
 from imagewriter.encoding.base import Bytes, Command, Esc, LengthError, esc, number
-
-MAX_TAB_STOPS = 32
 
 
 class TabLengthError(LengthError):
@@ -30,8 +31,8 @@ class Tab(Bytes):
 TAB = Tab()
 
 
-def _encode_tab_stops(tab_stops: TabStops) -> bytes:
-    stops = [number(tab_stop_value(stop), 3) for stop in tab_stops]
+def _encode_tab_stops(tab_stops: Sequence[CharacterCount]) -> bytes:
+    stops = [number(stop.value, 3) for stop in tab_stops]
 
     encoded: bytes = b""
     encoded += b",".join(stops)
@@ -46,7 +47,7 @@ class SetManyTabs(Bytes):
     Reference Manual.
     """
 
-    def __init__(self: Self, stops: TabStops) -> None:
+    def __init__(self: Self, stops: Sequence[CharacterCount]) -> None:
         self._stops = stops
         super().__init__(esc("(") + _encode_tab_stops(stops))
 
@@ -60,9 +61,9 @@ class SetOneTab(Bytes):
     Reference Manual.
     """
 
-    def __init__(self: Self, stop: TabStop) -> None:
+    def __init__(self: Self, stop: CharacterCount) -> None:
         self._stop = stop
-        super().__init__(esc("U") + number(tab_stop_value(stop), 3))
+        super().__init__(esc("U") + number(stop.value, 3))
 
     def __repr__(self: Self) -> str:
         return f"SetOneTab({self._stop})"
@@ -74,7 +75,7 @@ class ClearManyTabs(Bytes):
     Technical Reference Manual.
     """
 
-    def __init__(self: Self, stops: TabStops) -> None:
+    def __init__(self: Self, stops: Sequence[CharacterCount]) -> None:
         self._stops = stops
         super().__init__(esc(")") + _encode_tab_stops(stops))
 
@@ -98,22 +99,112 @@ class ClearAllTabs(Esc):
 CLEAR_ALL_TABS = ClearAllTabs()
 
 
-def reset_tabs(stops: TabStops) -> list[Command]:
+class DuplicateStop(Exception):
+    pass
+
+
+class TabStopEncoder:
     """
-    Clear and then set stops, effectively resetting them.
+    Encode mutable changes to tab stops.
 
-    As per page 68 of the ImageWriter II Technical Reference Manual, if
-    the pitch is changed, the tab stops remain in their existing locations
-    and no longer correspond to character column positions. Therefore,
-    when changing the pitch, it is recommended to reset tab positions.
+    Tab stops are documented on page 65 of the ImageWriter II Technical Reference
+    Manual.
     """
 
-    clear_all: Command = ClearAllTabs()
-    set_many: Command = SetManyTabs(stops)
+    def __init__(self: Self, stops: Sequence[Distance | int], pitch: Pitch) -> None:
+        self.stops = tab_stops(stops, pitch=pitch)
+        self.pitch = pitch
 
-    commands: list[Command] = [clear_all]
+    def _find(self: Self, stop: TabStop) -> int:
+        i = 0
 
-    if stops:
-        commands.append(set_many)
+        while i < len(self.stops):
+            if self.stops[i] > stop:
+                return i
+            if self.stops[i] == stop:
+                raise DuplicateStop
 
-    return commands
+            i += 1
+
+        return i
+
+    def add(self: Self, stop: Distance | int) -> list[Command]:
+        """
+        Add a single tab stop.
+        """
+
+        _stop = TabStop(stop, self.pitch)
+
+        try:
+            i = self._find(_stop)
+        except DuplicateStop:
+            return []
+
+        self.stops.insert(i, _stop)
+
+        try:
+            validate_tab_stop_count(self.stops)
+        except ValueError:
+            self.stops.pop(i)
+            raise
+
+        return [SetOneTab(_stop)]
+
+    def remove(self: Self, stop: Distance | int) -> list[Command]:
+        """
+        Remove a single tab stop.
+        """
+
+        _stop = TabStop(stop, self.pitch)
+
+        try:
+            i = self._find(_stop)
+        except DuplicateStop:
+            return []
+
+        self.stops.pop(i)
+
+        return [ClearManyTabs([_stop])]
+
+    def clear(self: Self) -> list[Command]:
+        """
+        Clear all tab stops.
+        """
+
+        self.stops = []
+        return [CLEAR_ALL_TABS]
+
+    def reset(
+        self: Self, stops: Sequence[Distance | int], pitch: Pitch
+    ) -> list[Command]:
+        """
+        Clear and then set stops, effectively resetting them.
+
+        As per page 68 of the ImageWriter II Technical Reference Manual, if
+        the pitch is changed, the tab stops remain in their existing locations
+        and no longer correspond to character column positions. Therefore,
+        when changing the pitch, it is recommended to reset tab positions.
+        """
+
+        _stops = tab_stops(stops, pitch)
+
+        commands: list[Command] = [CLEAR_ALL_TABS]
+
+        if _stops:
+            commands.append(SetManyTabs(_stops))
+
+        self.stops = _stops
+
+        return commands
+
+    def __iter__(self: Self) -> Iterator:
+        return iter(self.stops)
+
+    def __str__(self: Self) -> str:
+        return f"TabStops({self.stops}, pitch={self.pitch})"
+
+
+def reset_tabs(stops: Sequence[Distance | int], pitch: Pitch) -> list[Command]:
+    encoder = TabStopEncoder([], pitch=pitch)
+
+    return encoder.reset(stops, pitch)

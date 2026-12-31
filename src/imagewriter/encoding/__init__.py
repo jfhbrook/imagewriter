@@ -87,8 +87,6 @@ from imagewriter.encoding.motion import (
     SetTopOfForm,
     SetUnidirectionalPrinting,
     TabLengthError,
-    TabStop,
-    TabStops,
     cr_lf,
     reset_tabs,
 )
@@ -187,8 +185,6 @@ __all__: list[str] = [
     "SetUnidirectionalPrinting",
     "Space",
     "TabLengthError",
-    "TabStop",
-    "TabStops",
     "apply_settings",
     "boldface",
     "cr_lf",
