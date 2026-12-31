@@ -23,8 +23,10 @@ from imagewriter.base.units import (
     Millimeter,
     Pica,
     Point,
-    length_to_distance,
-    length_to_int,
+    Vertical,
+    PitchUnit,
+    HorizontalDPI,
+    CharacterCount,
 )
 from imagewriter.connection import Connection
 from imagewriter.container import Container
@@ -34,6 +36,7 @@ __all__: list[str] = [
     "FEAT_COLOR_RIBBON",
     "FEAT_SHEET_FEEDER",
     "Centimeter",
+    "CharacterCount",
     "Connection",
     "Container",
     "DIPSwitch",
@@ -41,12 +44,14 @@ __all__: list[str] = [
     "Distance",
     "Feature",
     "Identification",
+    "HorizontalDPI",
     "Inch",
     "Language",
     "Length",
     "Millimeter",
     "Pica",
     "Pitch",
+    "PitchUnit",
     "Point",
     "PrintCommands",
     "Quality",
@@ -55,6 +60,5 @@ __all__: list[str] = [
     "Settings",
     "SoftwareSwitch",
     "SoftwareSwitches",
-    "length_to_distance",
-    "length_to_int",
+    "Vertical",
 ]

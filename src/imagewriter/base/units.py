@@ -10,7 +10,6 @@ Attributes:
 """
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from typing import Self, TypeVar
 
 from imagewriter.base.pitch import Pitch
@@ -25,13 +24,13 @@ class Distance(ABC):
     A base class for distances - a value in some unit.
     """
 
+    def __init__(self: Self, value: float | int) -> None:
+        self.value: float = float(value)
+
     @property
     @abstractmethod
     def name(self: Self) -> str:
-        raise NotImplementedError("Distance.name")
-
-    def __init__(self: Self, value: float) -> None:
-        self.value: float = float(value)
+        raise NotImplementedError("name")
 
     @property
     @abstractmethod
@@ -60,10 +59,18 @@ class Distance(ABC):
 
     @property
     def points(self: Self) -> float:
+        """
+        The distance in points.
+        """
+
         return self.inches * 72
 
     @property
     def picas(self: Self) -> float:
+        """
+        The distance in picas.
+        """
+
         return self.inches * 6
 
     @property
@@ -75,58 +82,51 @@ class Distance(ABC):
         return int(self.inches * VERTICAL_RESOLUTION)
 
     @classmethod
-    def from_vertical(cls: type[Self], vertical: int) -> Self:
+    def from_(cls: type[Self], from_: Distance | PitchUnit) -> Self:
         """
-        Convert from vertical increments to a unit.
-        """
-
-        return Inch(vertical / VERTICAL_RESOLUTION).into(cls)
-
-    def horizontal_dpi(self: Self, pitch: Pitch) -> int:
-        """
-        The distance in horizontal dots per inch, as in graphics mode, depending on pitch.
+        Convert a given distance or pitch unit into this class.
         """
 
-        return int(self.inches * pitch.horizontal_resolution)
+        if isinstance(from_, PitchUnit):
+            return cls._from(from_.into(Inch))
 
-    def characters(self: Self, pitch: Pitch) -> int:
-        """
-        The distance in horizontal characters, depending on the pitch.
-        """
-
-        return int(self.inches * pitch.characters_per_inch)
+        return cls._from(from_)
 
     @classmethod
-    def from_characters(cls: type[Self], cpi: int, pitch: Pitch) -> Distance:
-        return Inch(cpi / pitch.characters_per_inch)
-
-    @classmethod
-    def from_(cls: type[Self], from_: Distance) -> Self:
-        raise NotImplementedError("Distance.from")
+    def _from(cls: type[Self], from_: Distance) -> Self:
+        """
+        Convert a given distance into this class.
+        """
+        raise NotImplementedError("from")
 
     def into(self: Self, cls: type[D]) -> D:
+        """
+        Convert this distance into a distance of the given class.
+        """
+
         return cls.from_(self)
 
     def __eq__(self: Self, other: object) -> bool:
-        if not isinstance(other, Distance):
+        if isinstance(other, (Distance, PitchUnit)):
+            _other = other.into(self.__class__)
+        else:
             return False
 
-        return str(self.__class__.from_(other)) == str(self)
+        return str(_other) == str(self)
 
     def __lt__(self: Self, other: object) -> bool:
-        if not isinstance(other, Distance):
-            raise NotImplementedError(
-                f"Operation not implemented between {self.__class__.__name__} and "
-                f"{other.__class__.__name__}"
-            )
+        if isinstance(other, (Distance, PitchUnit)):
+            _other = other.into(self.__class__)
+        else:
+            return NotImplemented
 
-        return self.inches < other.inches
+        return self.inches < _other.inches
 
     def __mul__(self: Self, other: object) -> Self:
         if isinstance(other, (int, float)):
             return self.__class__(self.value * other)
 
-        raise ValueError("Value must be an int or float")
+        return NotImplemented
 
     def __rmul__(self: Self, other: object) -> Self:
         return self.__mul__(other)
@@ -135,13 +135,13 @@ class Distance(ABC):
         if isinstance(other, (int, float)):
             return self.__class__(self.value / other)
 
-        raise ValueError("Value must be an int or float")
+        return NotImplemented
 
     def __floordiv__(self: Self, other: object) -> Self:
         if isinstance(other, (int, float)):
             return self.__class__(self.value // other)
 
-        raise ValueError("Value must be an int or float")
+        return NotImplemented
 
     def __str__(self: Self) -> str:
         if int(self.value) == self.value:
@@ -168,7 +168,7 @@ class Inch(Distance):
         return self.value
 
     @classmethod
-    def from_(cls: type[Self], from_: Distance) -> Self:
+    def _from(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.inches)
 
 
@@ -190,7 +190,7 @@ class Centimeter(Distance):
         return self.value
 
     @classmethod
-    def from_(cls: type[Self], from_: Distance) -> Self:
+    def _from(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.centimeters)
 
 
@@ -216,7 +216,7 @@ class Millimeter(Distance):
         return self.value
 
     @classmethod
-    def from_(cls: type[Self], from_: Distance) -> Self:
+    def _from(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.millimeters)
 
 
@@ -239,13 +239,13 @@ class Point(Distance):
         return self.value
 
     @classmethod
-    def from_(cls: type[Self], from_: Distance) -> Self:
+    def _from(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.points)
 
 
 class Pica(Distance):
     """
-    A distince in picas, as commonly used in page layouts. There are 6 picas to an
+    A distance in picas, as commonly used in page layouts. There are 6 picas to an
     inch.
     """
 
@@ -262,31 +262,162 @@ class Pica(Distance):
         return self.value
 
     @classmethod
-    def from_(cls: type[Self], from_: Distance) -> Self:
+    def _from(cls: type[Self], from_: Distance) -> Self:
         return cls(from_.picas)
 
 
-Length = Distance | int
-
-
-def length_to_int(length: Length, get: Callable[[Distance], int | float]) -> int:
+class Vertical(Distance):
     """
-    Convert a length to a raw int.
+    A distance in increments of vertical resolution at 144 dots per inch.
     """
 
-    if isinstance(length, Distance):
-        return int(get(length))
-    return length
+    @property
+    def name(self: Self) -> str:
+        return "vertical"
+
+    @property
+    def inches(self: Self) -> float:
+        return self.value / VERTICAL_RESOLUTION
+
+    @property
+    def vertical(self: Self) -> int:
+        return int(self.value)
+
+    @classmethod
+    def _from(cls: type[Self], from_: Distance) -> Self:
+        return cls(from_.vertical)
 
 
-def length_to_distance(length: Length, convert: Callable[[int], Distance]) -> Distance:
+class PitchUnit(ABC):
     """
-    Convert a length to an Distance.
+    A base class for units depending on a pitch.
     """
 
-    if isinstance(length, Distance):
-        return length
-    return convert(length)
+    def __init__(self: Self, value: float | int, pitch: Pitch) -> None:
+        self.value = int(value)
+        self.pitch = pitch
+
+    @property
+    @abstractmethod
+    def name(self: Self) -> str:
+        raise NotImplementedError("name")
+
+    @classmethod
+    def from_(cls: type[Self], from_: Distance | PitchUnit, pitch: Pitch) -> Self:
+        if isinstance(from_, PitchUnit):
+            distance = from_.into(Inch)
+            return cls._from(distance, pitch)
+
+        raise NotImplementedError("from_")
+
+    @classmethod
+    def _from(cls: type[Self], from_: Distance, pitch: Pitch) -> Self:
+        raise NotImplementedError("from_")
+
+    @abstractmethod
+    def into(self: Self, cls: type[Distance]) -> Distance:
+        """
+        Convert a pitch unit into a distance.
+        """
+
+        raise NotImplementedError("into")
+
+    def at(self: Self, pitch: Pitch) -> Self:
+        """
+        The equivalent units at a different pitch.
+        """
+
+        distance = self.into(Inch)
+
+        return self.__class__.from_(distance, pitch)
+
+    def __eq__(self: Self, other: object) -> bool:
+        if isinstance(other, PitchUnit):
+            return self.value == other.at(self.pitch).value
+
+        if isinstance(other, Distance):
+            return other == self.into(other.__class__)
+
+        return NotImplemented
+
+    def __lt__(self: Self, other: object) -> bool:
+        if isinstance(other, PitchUnit):
+            return self.value < other.at(self.pitch).value
+
+        if isinstance(other, Distance):
+            return other < self.into(other.__class__)
+
+        return NotImplemented
+
+    def __mul__(self: Self, other: object) -> Self:
+        if isinstance(other, (int, float)):
+            return self.__class__(self.value * other, self.pitch)
+
+        return NotImplemented
+
+    def __rmul__(self: Self, other: object) -> Self:
+        return self.__mul__(other)
+
+    def __truediv__(self: Self, other: object) -> Self:
+        if isinstance(other, (int, float)):
+            return self.__class__(self.value / other, self.pitch)
+
+        return NotImplemented
+
+    def __floordiv__(self: Self, other: object) -> Self:
+        if isinstance(other, (int, float)):
+            return self.__class__(self.value // other, self.pitch)
+
+        return NotImplemented
+
+    def __str__(self: Self) -> str:
+        return f"{self.value} {self.name}"
+
+    def __repr__(self: Self) -> str:
+        return f"{self.__class__.__name__}({self.value}, pitch={self.pitch})"
+
+
+class HorizontalDPI(PitchUnit):
+    """
+    Increments of horizontal graphics resolution at the given pitch.
+    """
+
+    @property
+    def name(self: Self) -> str:
+        return f"horizontal dots"
+
+    @classmethod
+    def _from(cls: type[Self], from_: Distance, pitch: Pitch) -> Self:
+        dpi = int(from_.inches * pitch.horizontal_resolution)
+
+        return cls(dpi, pitch)
+
+    def into(self: Self, cls: type[Distance]) -> Distance:
+        inches = self.value / self.pitch.horizontal_resolution
+        return Inch(inches).into(cls)
+
+
+class CharacterCount(PitchUnit):
+    """
+    A character count at the given pitch.
+    """
+
+    @property
+    def name(self: Self) -> str:
+        return f"characters"
+
+    @classmethod
+    def _from(cls: type[Self], from_: Distance, pitch: Pitch) -> Self:
+        cpi = from_.inches * pitch.characters_per_inch
+
+        return cls(cpi, pitch)
+
+    def into(self: Self, cls: type[Distance]) -> Distance:
+        inches = self.value / self.pitch.characters_per_inch
+        return Inch(inches).into(cls)
+
+
+Length = Distance | PitchUnit
 
 
 LINE_WIDTH = Inch(8)
