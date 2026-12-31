@@ -8,7 +8,7 @@ from imagewriter.base.motion import tab_stops
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings import Settings
-from imagewriter.base.units import Length
+from imagewriter.base.units import Distance
 from imagewriter.encoding import (
     BACKSPACE,
     CLEAR_ALL_TABS,
@@ -101,7 +101,7 @@ class RichTextBuilder:
     # Tab settings.
     #
 
-    def tab_stops(self: Self, stops: Sequence[Length]) -> Self:
+    def tab_stops(self: Self, stops: Sequence[Distance | int]) -> Self:
         """
         Set tab stops.
         """

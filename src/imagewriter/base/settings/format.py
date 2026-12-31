@@ -9,17 +9,17 @@ from imagewriter.base.motion import LinesPerInch
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
-from imagewriter.base.units import Distance, Inch, Length
+from imagewriter.base.units import CharacterCount, Distance, Inch
 
 
-def encode_tab_stops(pitch: Pitch, tab_stops: list[Length]) -> list[Distance]:
+def encode_tab_stops(pitch: Pitch, tab_stops: list[Distance | int]) -> list[Distance]:
     stops: list[Distance] = []
 
     for stop in tab_stops:
         if isinstance(stop, Distance):
             stops.append(stop)
         else:
-            stops.append(Inch(stop / pitch.characters_per_inch))
+            stops.append(CharacterCount(stop, pitch).into(Inch))
 
     return stops
 

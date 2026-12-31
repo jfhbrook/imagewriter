@@ -7,7 +7,7 @@ from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings.format import SettingsFormatter
 from imagewriter.base.switch import DIPSwitches, SoftwareSwitches
-from imagewriter.base.units import Distance, Inch, Length, Pica, Point
+from imagewriter.base.units import Distance, Inch, Pica, Point
 
 
 class Settings:
@@ -49,7 +49,7 @@ class Settings:
         left_margin: Distance | None = None,
         page_length: Distance | None = None,
         pitch: Pitch | None = None,
-        tab_stops: list[Length] | None = None,
+        tab_stops: list[Distance | int] | None = None,
         distance_between_lines: Distance | None = None,
         lines_per_inch: LinesPerInch | None = None,
         cr_insertion: bool = False,

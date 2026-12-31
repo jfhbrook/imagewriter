@@ -3,7 +3,7 @@ from typing import Self, cast
 
 from imagewriter.base.boundaries import PAGE_WIDTH
 from imagewriter.base.pitch import Pitch
-from imagewriter.base.units import Distance, Inch, Length
+from imagewriter.base.units import Distance, Inch
 
 MAX_TAB_STOPS = 32
 
@@ -50,7 +50,7 @@ class DistanceTabStop:
 TabStop = RawTabStop | DistanceTabStop
 
 
-def tab_stop(stop: Length, pitch: Pitch | None, index: int) -> TabStop:
+def tab_stop(stop: Distance | int, pitch: Pitch | None, index: int) -> TabStop:
     if isinstance(stop, Distance):
         assert pitch is not None
         return DistanceTabStop(stop, pitch, index)
@@ -70,7 +70,7 @@ class DistanceTabStops:
     """
 
     def __init__(
-        self: Self, stops: Sequence[Length], pitch: Pitch | None = None
+        self: Self, stops: Sequence[Distance | int], pitch: Pitch | None = None
     ) -> None:
         self.stops = sorted(
             [tab_stop(stop, pitch, index=i) for i, stop in enumerate(stops)],
@@ -99,7 +99,7 @@ class DistanceTabStops:
 TabStops = list[RawTabStop] | DistanceTabStops
 
 
-def tab_stops(stops: list[Length], pitch: Pitch | None = None) -> TabStops:
+def tab_stops(stops: list[Distance | int], pitch: Pitch | None = None) -> TabStops:
     if all(isinstance(st, int) for st in stops):
         return cast(list[RawTabStop], stops)
 

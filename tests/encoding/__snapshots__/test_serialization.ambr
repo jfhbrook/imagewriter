@@ -152,7 +152,7 @@
   '\x1b-'
 # ---
 # name: test_bytes_command[set distance between lines-command35]
-  '\x1bT06'
+  '\x1bT144'
 # ---
 # name: test_bytes_command[set language 0-command38]
   '\x1bZ\x04\x00'
@@ -179,7 +179,7 @@
   '\x1bH1584'
 # ---
 # name: test_bytes_command[set page length to 12-command48]
-  '\x1bH0012'
+  '\x1bH1728'
 # ---
 # name: test_bytes_command[set pitch-command54]
   '\x1bE'
@@ -389,7 +389,7 @@
   'SetMaxCustomCharacterWidth(8)'
 # ---
 # name: test_repr_command[set distance between lines-command35]
-  'SetDistanceBetweenLines(6)'
+  'SetDistanceBetweenLines(6 p)'
 # ---
 # name: test_repr_command[set language 0-command38]
   'OpenLanguageSwitches(Language.BRITISH, OPEN, [0b00000100, 0b00000000])'
@@ -398,10 +398,10 @@
   'CloseLanguageSwitches(Language.BRITISH, CLOSE, [0b00000011, 0b00000000])'
 # ---
 # name: test_repr_command[set left margin with inch-command37]
-  'SetLeftMargin(12)'
+  'SetLeftMargin(12 characters)'
 # ---
 # name: test_repr_command[set left margin with int-command36]
-  'SetLeftMargin(12)'
+  'SetLeftMargin(12 characters)'
 # ---
 # name: test_repr_command[set many tabs-command44]
   'SetManyTabs([4, 8, 12])'
@@ -413,10 +413,10 @@
   'SetSoftwareSwitches(False, [0b00000011, 0b00000000])'
 # ---
 # name: test_repr_command[set page length to 11-command49]
-  'SetPageLength(1584)'
+  'SetPageLength(11 in)'
 # ---
 # name: test_repr_command[set page length to 12-command48]
-  'SetPageLength(12)'
+  'SetPageLength(12 in)'
 # ---
 # name: test_repr_command[set pitch-command54]
   'SetPitch(Pitch.ELITE)'

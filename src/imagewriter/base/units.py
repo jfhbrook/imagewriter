@@ -24,7 +24,7 @@ class Distance(ABC):
     A base class for distances - a value in some unit.
     """
 
-    def __init__(self: Self, value: float | int) -> None:
+    def __init__(self: Self, value: float) -> None:
         self.value: float = float(value)
 
     @property
@@ -293,7 +293,7 @@ class PitchUnit(ABC):
     A base class for units depending on a pitch.
     """
 
-    def __init__(self: Self, value: float | int, pitch: Pitch) -> None:
+    def __init__(self: Self, value: float, pitch: Pitch) -> None:
         self.value = int(value)
         self.pitch = pitch
 
@@ -304,11 +304,8 @@ class PitchUnit(ABC):
 
     @classmethod
     def from_(cls: type[Self], from_: Distance | PitchUnit, pitch: Pitch) -> Self:
-        if isinstance(from_, PitchUnit):
-            distance = from_.into(Inch)
-            return cls._from(distance, pitch)
-
-        raise NotImplementedError("from_")
+        distance = from_.into(Inch)
+        return cls._from(distance, pitch)
 
     @classmethod
     def _from(cls: type[Self], from_: Distance, pitch: Pitch) -> Self:
@@ -384,7 +381,7 @@ class HorizontalDPI(PitchUnit):
 
     @property
     def name(self: Self) -> str:
-        return f"horizontal dots"
+        return "horizontal dots"
 
     @classmethod
     def _from(cls: type[Self], from_: Distance, pitch: Pitch) -> Self:
@@ -404,7 +401,7 @@ class CharacterCount(PitchUnit):
 
     @property
     def name(self: Self) -> str:
-        return f"characters"
+        return "characters"
 
     @classmethod
     def _from(cls: type[Self], from_: Distance, pitch: Pitch) -> Self:

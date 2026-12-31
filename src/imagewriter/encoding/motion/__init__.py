@@ -1,7 +1,7 @@
 from typing import Self
 
 from imagewriter.base.pitch import Pitch
-from imagewriter.base.units import Length, HorizontalDPI, Inch
+from imagewriter.base.units import HorizontalDPI, Inch, Length
 from imagewriter.encoding.base import (
     Bytes,
     Command,

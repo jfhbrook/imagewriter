@@ -1,7 +1,7 @@
 from typing import Self
 
 from imagewriter.base.pitch import Pitch
-from imagewriter.base.units import Length, CharacterCount, Distance
+from imagewriter.base.units import CharacterCount, Distance, Length
 from imagewriter.encoding.base import Command, esc, number
 
 

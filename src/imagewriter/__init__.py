@@ -17,16 +17,16 @@ from imagewriter.base.switch import (
 )
 from imagewriter.base.units import (
     Centimeter,
+    CharacterCount,
     Distance,
+    HorizontalDPI,
     Inch,
     Length,
     Millimeter,
     Pica,
+    PitchUnit,
     Point,
     Vertical,
-    PitchUnit,
-    HorizontalDPI,
-    CharacterCount,
 )
 from imagewriter.connection import Connection
 from imagewriter.container import Container
@@ -43,8 +43,8 @@ __all__: list[str] = [
     "DIPSwitches",
     "Distance",
     "Feature",
-    "Identification",
     "HorizontalDPI",
+    "Identification",
     "Inch",
     "Language",
     "Length",

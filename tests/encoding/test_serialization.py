@@ -6,7 +6,7 @@ from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import SoftwareSwitch
-from imagewriter.base.units import Inch
+from imagewriter.base.units import CharacterCount, Inch, Pica
 from imagewriter.encoding import (
     BACKSPACE,
     CANCEL_CURRENT_LINE,
@@ -126,8 +126,11 @@ COMMANDS: list[tuple[str, Command]] = [
     ("set color", SetColor(Color.BLACK)),
     ("enable carriage return insertion", SetCRInsertion(True)),
     ("disable carriage return insertion", SetCRInsertion(False)),
-    ("set distance between lines", SetDistanceBetweenLines(6)),
-    ("set left margin with int", SetLeftMargin(12, Pitch.ELITE)),
+    ("set distance between lines", SetDistanceBetweenLines(Pica(6))),
+    (
+        "set left margin with int",
+        SetLeftMargin(CharacterCount(12, Pitch.ELITE), Pitch.ELITE),
+    ),
     ("set left margin with inch", SetLeftMargin(Inch(1), Pitch.ELITE)),
     *[
         (f"set language {n}", command)
@@ -141,7 +144,7 @@ COMMANDS: list[tuple[str, Command]] = [
     ("set custom character width to 8", SetMaxCustomCharacterWidth(8)),
     ("set custom character width to 16", SetMaxCustomCharacterWidth(16)),
     ("set one tab", SetOneTab(16)),
-    ("set page length to 12", SetPageLength(12)),
+    ("set page length to 12", SetPageLength(Inch(12))),
     ("set page length to 11", SetPageLength(Inch(11))),
     ("enable paper out sensor", SetPaperOutSensor(True)),
     ("disable paper out sensor", SetPaperOutSensor(False)),
