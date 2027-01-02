@@ -2,11 +2,12 @@ import pytest
 
 from imagewriter.base.character import CustomCharacter, CustomCharacterData, Language
 from imagewriter.base.color import Color
+from imagewriter.base.motion import TabStop, tab_stops
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.print import PrintCommands
 from imagewriter.base.quality import Quality
 from imagewriter.base.switch import SoftwareSwitch
-from imagewriter.base.units import Inch
+from imagewriter.base.units import CharacterCount, Inch, Pica
 from imagewriter.encoding import (
     BACKSPACE,
     CANCEL_CURRENT_LINE,
@@ -84,7 +85,7 @@ COMMANDS: list[tuple[str, Command]] = [
     ("raw bytes", Bytes(b"hello")),
     ("cancel current line", CANCEL_CURRENT_LINE),
     ("clear all tabs", CLEAR_ALL_TABS),
-    ("close many tabs", ClearManyTabs([4, 8, 12])),
+    ("close many tabs", ClearManyTabs(tab_stops([4, 8, 12], pitch=Pitch.ELITE))),
     (
         "close software switches",
         CloseSoftwareSwitches({SoftwareSwitch.LANGUAGE_1, SoftwareSwitch.LANGUAGE_2}),
@@ -126,8 +127,11 @@ COMMANDS: list[tuple[str, Command]] = [
     ("set color", SetColor(Color.BLACK)),
     ("enable carriage return insertion", SetCRInsertion(True)),
     ("disable carriage return insertion", SetCRInsertion(False)),
-    ("set distance between lines", SetDistanceBetweenLines(6)),
-    ("set left margin with int", SetLeftMargin(12, Pitch.ELITE)),
+    ("set distance between lines", SetDistanceBetweenLines(Pica(6))),
+    (
+        "set left margin with int",
+        SetLeftMargin(CharacterCount(12, Pitch.ELITE), Pitch.ELITE),
+    ),
     ("set left margin with inch", SetLeftMargin(Inch(1), Pitch.ELITE)),
     *[
         (f"set language {n}", command)
@@ -137,11 +141,11 @@ COMMANDS: list[tuple[str, Command]] = [
     ("disable line feed when line full", SetLFWhenLineFull(False)),
     ("set 6 lines per inch", SetLinesPerInch(6)),
     ("set 8 lines per inch", SetLinesPerInch(8)),
-    ("set many tabs", SetManyTabs([4, 8, 12])),
+    ("set many tabs", SetManyTabs(tab_stops([4, 8, 12], pitch=Pitch.ELITE))),
     ("set custom character width to 8", SetMaxCustomCharacterWidth(8)),
     ("set custom character width to 16", SetMaxCustomCharacterWidth(16)),
-    ("set one tab", SetOneTab(16)),
-    ("set page length to 12", SetPageLength(12)),
+    ("set one tab", SetOneTab(TabStop(16, pitch=Pitch.ELITE))),
+    ("set page length to 12", SetPageLength(Inch(12))),
     ("set page length to 11", SetPageLength(Inch(11))),
     ("enable paper out sensor", SetPaperOutSensor(True)),
     ("disable paper out sensor", SetPaperOutSensor(False)),

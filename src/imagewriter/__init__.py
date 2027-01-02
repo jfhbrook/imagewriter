@@ -17,14 +17,16 @@ from imagewriter.base.switch import (
 )
 from imagewriter.base.units import (
     Centimeter,
+    CharacterCount,
     Distance,
+    HorizontalDPI,
     Inch,
     Length,
     Millimeter,
     Pica,
+    PitchUnit,
     Point,
-    length_to_distance,
-    length_to_int,
+    Vertical,
 )
 from imagewriter.connection import Connection
 from imagewriter.container import Container
@@ -34,12 +36,14 @@ __all__: list[str] = [
     "FEAT_COLOR_RIBBON",
     "FEAT_SHEET_FEEDER",
     "Centimeter",
+    "CharacterCount",
     "Connection",
     "Container",
     "DIPSwitch",
     "DIPSwitches",
     "Distance",
     "Feature",
+    "HorizontalDPI",
     "Identification",
     "Inch",
     "Language",
@@ -47,6 +51,7 @@ __all__: list[str] = [
     "Millimeter",
     "Pica",
     "Pitch",
+    "PitchUnit",
     "Point",
     "PrintCommands",
     "Quality",
@@ -55,6 +60,5 @@ __all__: list[str] = [
     "Settings",
     "SoftwareSwitch",
     "SoftwareSwitches",
-    "length_to_distance",
-    "length_to_int",
+    "Vertical",
 ]

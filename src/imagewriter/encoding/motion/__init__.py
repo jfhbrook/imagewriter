@@ -1,7 +1,7 @@
 from typing import Self
 
 from imagewriter.base.pitch import Pitch
-from imagewriter.base.units import Length, length_to_int
+from imagewriter.base.units import HorizontalDPI, Inch, Length
 from imagewriter.encoding.base import (
     Bytes,
     Command,
@@ -43,7 +43,6 @@ from imagewriter.encoding.motion.tab import (
     SetOneTab,
     TabLengthError,
     reset_tabs,
-    to_tab_stops,
 )
 
 
@@ -114,7 +113,10 @@ class SetUnidirectionalPrinting(Esc):
 
 
 def _print_head_position(position: Length, pitch: Pitch) -> int:
-    return min(length_to_int(position, lambda d: d.horizontal_dpi(pitch)), pitch.width)
+    dist = position.into(Inch)
+    dpi = HorizontalDPI.from_(dist, pitch)
+
+    return dpi.value
 
 
 class PlaceExactPrintHeadPosition(Command):
@@ -172,5 +174,4 @@ __all__: list[str] = [
     "TabLengthError",
     "cr_lf",
     "reset_tabs",
-    "to_tab_stops",
 ]

@@ -5,6 +5,9 @@ Data modeling for print head motion.
 from enum import Enum
 from typing import Any, Literal, TypeGuard
 
+from imagewriter.base.motion.tab import TabStop as TabStop
+from imagewriter.base.motion.tab import tab_stops as tab_stops
+
 FormLength = Literal[11, 12]
 LinesPerInch = Literal[6, 8]
 

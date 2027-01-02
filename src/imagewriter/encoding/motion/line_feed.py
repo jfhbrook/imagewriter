@@ -1,7 +1,7 @@
 from typing import Self
 
 from imagewriter.base.motion import LinesPerInch
-from imagewriter.base.units import Length, length_to_int
+from imagewriter.base.units import Distance
 from imagewriter.encoding.base import (
     Bytes,
     Esc,
@@ -82,11 +82,10 @@ class SetDistanceBetweenLines(Bytes):
     Technical Reference Manual.
     """
 
-    def __init__(self: Self, distance: Length) -> None:
-        dist: int = length_to_int(distance, lambda d: d.vertical)
-        self.distance: int = dist
+    def __init__(self: Self, distance: Distance) -> None:
+        self.distance = distance
 
-        super().__init__(esc("T") + number(dist, 2))
+        super().__init__(esc("T") + number(distance.vertical, 2))
 
     def __repr__(self: Self) -> str:
         return f"SetDistanceBetweenLines({self.distance})"

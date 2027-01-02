@@ -7,7 +7,7 @@ from imagewriter.base.color import Color
 from imagewriter.base.pitch import Pitch
 from imagewriter.base.quality import Quality
 from imagewriter.base.settings import Settings
-from imagewriter.base.units import Length
+from imagewriter.base.units import Distance
 from imagewriter.encoding import (
     BACKSPACE,
     CLEAR_ALL_TABS,
@@ -46,7 +46,6 @@ from imagewriter.encoding import (
     cr_lf,
     reset_tabs,
     set_language,
-    to_tab_stops,
 )
 
 
@@ -101,19 +100,19 @@ class RichTextBuilder:
     # Tab settings.
     #
 
-    def tab_stops(self: Self, tab_stops: Sequence[Length]) -> Self:
+    def tab_stops(self: Self, stops: Sequence[Distance | int]) -> Self:
         """
         Set tab stops.
         """
 
-        self._settings.tab_stops = list(tab_stops)
+        self._settings.tab_stops = list(stops)
 
         if not self._has_header:
             # Tab stops are included in the header.
             self._write_header()
         else:
             # Otherwise, we just reset the tabs.
-            self._commands += reset_tabs(to_tab_stops(tab_stops, self._settings.pitch))
+            self._commands += reset_tabs(self._settings.tab_stops, self._settings.pitch)
 
         return self
 

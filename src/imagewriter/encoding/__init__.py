@@ -89,7 +89,6 @@ from imagewriter.encoding.motion import (
     TabLengthError,
     cr_lf,
     reset_tabs,
-    to_tab_stops,
 )
 from imagewriter.encoding.paper import SetPaperOutSensor
 from imagewriter.encoding.pitch import InsertSpaces, SetPitch, SetSpacing
@@ -195,6 +194,5 @@ __all__: list[str] = [
     "half_height",
     "reset_tabs",
     "set_language",
-    "to_tab_stops",
     "underline",
 ]
